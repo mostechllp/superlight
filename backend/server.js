@@ -10,8 +10,6 @@ import dotenv from 'dotenv';
 import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
 import db, { initDatabase } from './database.js';
-import { isCloudinaryConfigured, getCloudinaryStatus, uploadToCloudinary } from './cloudinary.js';
-import { runCloudinaryMigration } from './migrate-to-cloudinary.js';
 
 dotenv.config();
 
@@ -144,35 +142,6 @@ const logActivity = async (adminId, action, details) => {
   } catch (err) {
     console.error('[Activity Log Error]:', err);
   }
-};
-
-// Helper: Ensure an image URL or local path is uploaded to Cloudinary if Cloudinary is active
-const ensureCloudinaryUrl = async (imgRef, folder = 'superlight/products') => {
-  if (!imgRef || typeof imgRef !== 'string') return imgRef;
-  if (imgRef.startsWith('http://') || imgRef.startsWith('https://')) return imgRef;
-  if (!isCloudinaryConfigured()) return imgRef;
-
-  try {
-    const filename = path.basename(imgRef);
-    let sourcePath = path.join(uploadsDir, filename);
-    if (!fs.existsSync(sourcePath)) sourcePath = path.join(backendPublic, filename);
-    if (!fs.existsSync(sourcePath)) sourcePath = path.join(rootPublic, filename);
-
-    if (fs.existsSync(sourcePath)) {
-      const cRes = await uploadToCloudinary(sourcePath, { folder, public_id: path.parse(filename).name });
-      return cRes.secure_url;
-    }
-
-    // Check MySQL uploaded_files table
-    const row = await db.prepare('SELECT file_data FROM uploaded_files WHERE filename = ?').get(filename);
-    if (row && row.file_data) {
-      const cRes = await uploadToCloudinary(Buffer.from(row.file_data), { folder, public_id: path.parse(filename).name });
-      return cRes.secure_url;
-    }
-  } catch (err) {
-    console.warn(`[Auto-Cloudinary Upload Warning for ${imgRef}]:`, err.message);
-  }
-  return imgRef;
 };
 
 
@@ -1074,23 +1043,11 @@ app.post('/api/products', authenticateToken, async (req, res) => {
       primaryImage = '/prod_downlight_1791451418016.png';
       imagesJson = JSON.stringify([primaryImage]);
     } else {
-      // Automatically ensure images are uploaded to Cloudinary if configured
-      if (isCloudinaryConfigured()) {
-        primaryImage = await ensureCloudinaryUrl(primaryImage, 'superlight/products');
-        if (Array.isArray(images) && images.length > 0) {
-          const converted = await Promise.all(images.map(img => ensureCloudinaryUrl(img, 'superlight/products')));
-          imagesJson = JSON.stringify(converted);
-          primaryImage = converted[0] || primaryImage;
-        } else {
-          imagesJson = JSON.stringify([primaryImage]);
-        }
+      if (Array.isArray(images) && images.length > 0) {
+        imagesJson = JSON.stringify(images);
+        primaryImage = images[0] || primaryImage;
       } else {
-        if (Array.isArray(images) && images.length > 0) {
-          imagesJson = JSON.stringify(images);
-          primaryImage = images[0] || primaryImage;
-        } else {
-          imagesJson = JSON.stringify([primaryImage]);
-        }
+        imagesJson = JSON.stringify([primaryImage]);
       }
     }
 
@@ -1177,20 +1134,10 @@ app.put('/api/products/:id', authenticateToken, async (req, res) => {
     let imagesJson = existing.images || '';
 
     if (Array.isArray(images)) {
-      if (isCloudinaryConfigured()) {
-        const converted = await Promise.all(images.map(img => ensureCloudinaryUrl(img, 'superlight/products')));
-        imagesJson = JSON.stringify(converted);
-        if (converted.length > 0) primaryImage = converted[0];
-      } else {
-        imagesJson = JSON.stringify(images);
-        if (images.length > 0) primaryImage = images[0];
-      }
+      imagesJson = JSON.stringify(images);
+      if (images.length > 0) primaryImage = images[0];
     } else if (image !== undefined) {
-      if (isCloudinaryConfigured()) {
-        primaryImage = await ensureCloudinaryUrl(image, 'superlight/products');
-      } else {
-        primaryImage = image;
-      }
+      primaryImage = image;
       imagesJson = JSON.stringify([primaryImage]);
     } else if (images !== undefined) {
       imagesJson = images;
@@ -1551,7 +1498,7 @@ app.post('/api/brands', authenticateToken, async (req, res) => {
       return res.status(400).json({ success: false, message: `Brand with name '${cleanName}' or slug '${cleanSlug}' already exists.` });
     }
 
-    const finalImage = image ? await ensureCloudinaryUrl(image, 'superlight/brands') : '';
+    const finalImage = image || '';
 
     const result = await db.prepare(`
       INSERT INTO brands (name, slug, image, website, description, is_featured)
@@ -1603,7 +1550,7 @@ app.put('/api/brands/:id', authenticateToken, async (req, res) => {
 
     let finalImage = existing.image;
     if (image !== undefined) {
-      finalImage = image ? await ensureCloudinaryUrl(image, 'superlight/brands') : '';
+      finalImage = image || '';
     }
 
     await db.prepare(`
@@ -2003,14 +1950,7 @@ app.post('/api/admin/banners', authenticateToken, async (req, res) => {
     }
 
     let finalImageUrl = image_url.trim();
-    if (isCloudinaryConfigured()) {
-      finalImageUrl = await ensureCloudinaryUrl(finalImageUrl, 'superlight/banners');
-    }
-
     let finalMobileUrl = mobile_image_url ? mobile_image_url.trim() : null;
-    if (finalMobileUrl && isCloudinaryConfigured()) {
-      finalMobileUrl = await ensureCloudinaryUrl(finalMobileUrl, 'superlight/banners');
-    }
 
     const nextOrder = sort_order ? Number(sort_order) : ((countRow ? countRow.count : 0) + 1);
 
@@ -2038,14 +1978,7 @@ app.put('/api/admin/banners/:id', authenticateToken, async (req, res) => {
     }
 
     let finalImageUrl = image_url ? image_url.trim() : existing.image_url;
-    if (finalImageUrl && isCloudinaryConfigured()) {
-      finalImageUrl = await ensureCloudinaryUrl(finalImageUrl, 'superlight/banners');
-    }
-
     let finalMobileUrl = mobile_image_url !== undefined ? (mobile_image_url ? mobile_image_url.trim() : null) : existing.mobile_image_url;
-    if (finalMobileUrl && isCloudinaryConfigured()) {
-      finalMobileUrl = await ensureCloudinaryUrl(finalMobileUrl, 'superlight/banners');
-    }
 
     const finalTitle = title !== undefined ? (title ? title.trim() : null) : existing.title;
     const finalLink = link_url !== undefined ? (link_url ? link_url.trim() : null) : existing.link_url;
@@ -2101,14 +2034,7 @@ app.post('/api/admin/banners/save-all', authenticateToken, async (req, res) => {
       let img = b.image_url ? b.image_url.trim() : '';
       if (!img) continue;
 
-      if (isCloudinaryConfigured()) {
-        img = await ensureCloudinaryUrl(img, 'superlight/banners');
-      }
-
       let mImg = b.mobile_image_url ? b.mobile_image_url.trim() : null;
-      if (mImg && isCloudinaryConfigured()) {
-        mImg = await ensureCloudinaryUrl(mImg, 'superlight/banners');
-      }
 
       await db.prepare(`
         INSERT INTO banners (image_url, mobile_image_url, title, link_url, sort_order, is_active)
@@ -2199,7 +2125,7 @@ app.post('/api/database/query', authenticateToken, async (req, res) => {
   }
 });
 
-// POST /api/upload
+// POST /api/upload (Stores uploaded files directly in backend/uploads/)
 app.post('/api/upload', authenticateToken, upload.any(), async (req, res) => {
   try {
     const files = req.files || (req.file ? [req.file] : []);
@@ -2207,96 +2133,15 @@ app.post('/api/upload', authenticateToken, upload.any(), async (req, res) => {
       return res.status(400).json({ success: false, message: 'No file provided.' });
     }
 
-    const cloudinaryReady = isCloudinaryConfigured();
+    const urls = files.map((f) => `/uploads/${f.filename}`);
 
-    // Process all files concurrently in parallel
-    const uploadTasks = files.map(async (f) => {
-      let finalUrl = null;
-      let cUpload = null;
-
-      // 1. Upload to Cloudinary if configured
-      if (cloudinaryReady) {
-        try {
-          const cRes = await uploadToCloudinary(f.path, {
-            folder: 'superlight/uploads',
-            public_id: path.parse(f.filename).name
-          });
-          if (cRes && cRes.secure_url) {
-            finalUrl = cRes.secure_url;
-            cUpload = {
-              public_id: cRes.public_id,
-              url: cRes.secure_url,
-              format: cRes.format,
-              bytes: cRes.bytes
-            };
-          }
-        } catch (cErr) {
-          console.error(`[Cloudinary Upload Error for ${f.filename}]:`, cErr.message);
-        }
-      }
-
-      // 2. Fallback to local /uploads/ URL
-      if (!finalUrl) {
-        finalUrl = `/uploads/${f.filename}`;
-      }
-
-      // 3. Backup to DB table asynchronously in background without blocking response
-      setImmediate(async () => {
-        try {
-          if (fs.existsSync(f.path)) {
-            const fileBuffer = fs.readFileSync(f.path);
-            await db.prepare(`
-              INSERT INTO uploaded_files (filename, mime_type, file_data, size)
-              VALUES (?, ?, ?, ?)
-              ON DUPLICATE KEY UPDATE file_data = VALUES(file_data), size = VALUES(size)
-            `).run(f.filename, f.mimetype || 'image/png', fileBuffer, f.size);
-          }
-        } catch (dbErr) {
-          console.warn(`[Upload DB Background Backup for ${f.filename}]:`, dbErr.message);
-        }
-      });
-
-      return { finalUrl, cUpload };
-    });
-
-    const results = await Promise.all(uploadTasks);
-    const urls = results.map(r => r.finalUrl);
-    const cloudinaryUploads = results.filter(r => r.cUpload).map(r => r.cUpload);
-
-    res.json({ 
-      success: true, 
+    res.json({
+      success: true,
       imageUrl: urls[0],
       url: urls[0],
       urls,
-      storage: cloudinaryReady && cloudinaryUploads.length > 0 ? 'cloudinary' : 'local_storage',
-      cloudinaryUploads
+      storage: 'local_storage'
     });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-// GET /api/cloudinary/status
-app.get('/api/cloudinary/status', authenticateToken, (req, res) => {
-  res.json({
-    success: true,
-    ...getCloudinaryStatus()
-  });
-});
-
-// POST /api/cloudinary/migrate (Migrate all existing local/db images to Cloudinary)
-app.post('/api/cloudinary/migrate', authenticateToken, async (req, res) => {
-  try {
-    if (!isCloudinaryConfigured()) {
-      return res.status(400).json({
-        success: false,
-        message: 'Cloudinary is not configured in .env. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.'
-      });
-    }
-
-    const migrationResult = await runCloudinaryMigration();
-    await logActivity(req.user.id, 'Cloudinary Migration', `Migrated ${migrationResult.filesMigrated} images to Cloudinary`);
-    res.json(migrationResult);
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -2430,11 +2275,6 @@ app.put('/api/admin/contact-details', authenticateToken, async (req, res) => {
   }
 });
 
-// Root route redirects to admin dashboard
-app.get('/', (req, res) => {
-  res.redirect('/admin');
-});
-
 // Catch-all for Admin SPA
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(adminStaticDir, 'index.html'));
@@ -2444,20 +2284,27 @@ app.get(/^\/admin(\/.*)?$/, (req, res) => {
   res.sendFile(path.join(adminStaticDir, 'index.html'));
 });
 
+// Serve built React frontend (dist/) if available (for Hostinger single-server hosting)
+const frontendDistDir = path.join(__dirname, '..', 'dist');
+const frontendIndexHtml = path.join(frontendDistDir, 'index.html');
+if (fs.existsSync(frontendDistDir)) {
+  app.use(express.static(frontendDistDir));
+}
+
+app.get(/^\/(?!api|admin|uploads).*$/, (req, res) => {
+  if (fs.existsSync(frontendIndexHtml)) {
+    return res.sendFile(frontendIndexHtml);
+  }
+  return res.redirect('/admin');
+});
+
 // Start Server
 app.listen(PORT, () => {
-  const cStatus = getCloudinaryStatus();
   console.log(`==================================================================`);
   console.log(`🚀 Superlight Admin Backend & SQL Database Server running!`);
   console.log(`📍 Admin Dashboard URL: http://localhost:${PORT}/admin`);
   console.log(`📍 API Base URL:       http://localhost:${PORT}/api`);
-  console.log(`👤 Default Admin User: admin@superlight.ae`);
-  console.log(`🔑 Default Admin Pass: Admin@123`);
-  if (cStatus.configured) {
-    console.log(`☁️ Cloudinary Storage: ACTIVE (Cloud: ${cStatus.cloud_name})`);
-  } else {
-    console.log(`☁️ Cloudinary Storage: WAITING FOR CREDENTIALS in .env`);
-  }
+  console.log(`📁 Local Uploads Dir:  ${uploadsDir}`);
   console.log(`==================================================================`);
 });
 

@@ -16,17 +16,17 @@ let initDbFunc = null;
 if (isMySQLConfigured) {
   const mysql = await import('mysql2/promise');
 
-  console.log(`[Database] Connecting to Aiven MySQL Cloud Database at ${process.env.MYSQL_HOST || 'via URL'}...`);
+  console.log(`[Database] Connecting to MySQL Database at ${process.env.MYSQL_HOST || 'via URL'}...`);
+
+  const useSSL = String(process.env.MYSQL_SSL || '').toLowerCase() === 'true';
 
   const pool = mysql.default.createPool({
     host: process.env.MYSQL_HOST,
     port: Number(process.env.MYSQL_PORT) || 3306,
-    user: process.env.MYSQL_USER || 'avnadmin',
+    user: process.env.MYSQL_USER || 'root',
     password: process.env.MYSQL_PASSWORD,
-    database: process.env.MYSQL_DATABASE || 'defaultdb',
-    ssl: {
-      rejectUnauthorized: false
-    },
+    database: process.env.MYSQL_DATABASE || 'superlight',
+    ...(useSSL ? { ssl: { rejectUnauthorized: false } } : {}),
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
