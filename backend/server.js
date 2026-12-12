@@ -23,16 +23,6 @@ const googleOAuthClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 const app = express();
 
-// Initialize SQL database
-await initDatabase();
-
-// Auto-migrate legacy 'Completed' order statuses to 'Delivered'
-try {
-  await db.prepare("UPDATE orders SET status = 'Delivered' WHERE status = 'Completed'").run();
-} catch (e) {
-  // Ignored if table not created yet or already migrated
-}
-
 // Middlewares
 app.use(cors());
 app.use(express.json());
@@ -2298,13 +2288,29 @@ app.get(/^\/(?!api|admin|uploads).*$/, (req, res) => {
   return res.redirect('/admin');
 });
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`==================================================================`);
-  console.log(`🚀 Superlight Admin Backend & SQL Database Server running!`);
-  console.log(`📍 Admin Dashboard URL: http://localhost:${PORT}/admin`);
-  console.log(`📍 API Base URL:       http://localhost:${PORT}/api`);
-  console.log(`📁 Local Uploads Dir:  ${uploadsDir}`);
-  console.log(`==================================================================`);
+// Start Server (initialize DB first without top-level await for LiteSpeed lsnode compatibility)
+async function startServer() {
+  await initDatabase();
+
+  // Auto-migrate legacy 'Completed' order statuses to 'Delivered'
+  try {
+    await db.prepare("UPDATE orders SET status = 'Delivered' WHERE status = 'Completed'").run();
+  } catch (e) {
+    // Ignored if table not created yet or already migrated
+  }
+
+  app.listen(PORT, () => {
+    console.log(`==================================================================`);
+    console.log(`🚀 Superlight Admin Backend & SQL Database Server running!`);
+    console.log(`📍 Admin Dashboard URL: http://localhost:${PORT}/admin`);
+    console.log(`📍 API Base URL:       http://localhost:${PORT}/api`);
+    console.log(`📁 Local Uploads Dir:  ${uploadsDir}`);
+    console.log(`==================================================================`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
 });
 
