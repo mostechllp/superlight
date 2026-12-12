@@ -1,8 +1,6 @@
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createRequire } from 'module';
-import mysql from 'mysql2/promise';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,11 +14,13 @@ let dbInstance = null;
 let initDbFunc = null;
 
 if (isMySQLConfigured) {
+  const mysql = await import('mysql2/promise');
+
   console.log(`[Database] Connecting to MySQL Database at ${process.env.MYSQL_HOST || 'via URL'}...`);
 
   const useSSL = String(process.env.MYSQL_SSL || '').toLowerCase() === 'true';
 
-  const pool = mysql.createPool({
+  const pool = mysql.default.createPool({
     host: process.env.MYSQL_HOST,
     port: Number(process.env.MYSQL_PORT) || 3306,
     user: process.env.MYSQL_USER || 'root',
@@ -230,8 +230,7 @@ if (isMySQLConfigured) {
 
 } else {
   // SQLite Fallback for local offline testing
-  const require = createRequire(import.meta.url);
-  const { DatabaseSync } = require('node:sqlite');
+  const { DatabaseSync } = await import('node:sqlite');
   const dbPath = path.join(__dirname, 'superlight.db');
   console.log(`[Database] Using local SQLite database at: ${dbPath}`);
 
