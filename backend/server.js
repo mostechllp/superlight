@@ -25,8 +25,8 @@ const app = express();
 
 // Middlewares
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Ensure upload directory exists
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -1030,8 +1030,8 @@ app.post('/api/products', authenticateToken, async (req, res) => {
     }
 
     if (!primaryImage) {
-      primaryImage = '/prod_downlight_1791451418016.png';
-      imagesJson = JSON.stringify([primaryImage]);
+      primaryImage = '';
+      imagesJson = JSON.stringify([]);
     } else {
       if (Array.isArray(images) && images.length > 0) {
         imagesJson = JSON.stringify(images);
@@ -1090,6 +1090,214 @@ app.post('/api/products', authenticateToken, async (req, res) => {
       productId
     });
   } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// Helper: Parse RFC-4180 CSV text into array of row objects
+function parseCsvText(rawText) {
+  const text = String(rawText || '').replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(field);
+        field = '';
+      } else if (ch === '\r' && next === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+        i++;
+      } else if (ch === '\n' || ch === '\r') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += ch;
+      }
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  if (rows.length < 2) return [];
+
+  const headers = rows[0].map(h => h.trim().toLowerCase());
+  return rows.slice(1)
+    .filter(r => r.some(cell => String(cell || '').trim() !== ''))
+    .map(r => {
+      const obj = {};
+      headers.forEach((h, idx) => {
+        obj[h] = (r[idx] ?? '').trim();
+      });
+      return obj;
+    });
+}
+
+// POST /api/products/import-csv
+app.post('/api/products/import-csv', authenticateToken, async (req, res) => {
+  try {
+    const { csvText, defaultCategoryId, defaultSubcategoryId, skipImages = true, skipDuplicates = true } = req.body;
+    if (!csvText || !String(csvText).trim()) {
+      return res.status(400).json({ success: false, message: 'CSV file content is required.' });
+    }
+
+    const records = parseCsvText(csvText);
+    if (records.length === 0) {
+      return res.status(400).json({ success: false, message: 'No product rows found in the CSV.' });
+    }
+
+    const allCats = await db.prepare('SELECT id, name, slug, parent_id FROM categories WHERE (is_deleted = 0 OR is_deleted IS NULL)').all();
+    const norm = (s) => String(s || '').toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim();
+
+    const findCategoryMatch = (rawName, parentId = null) => {
+      const target = norm(rawName);
+      if (!target) return null;
+      const pool = parentId !== null ? allCats.filter(c => Number(c.parent_id) === Number(parentId)) : allCats;
+      return pool.find(c => norm(c.name) === target || norm(c.slug) === target)
+        || pool.find(c => norm(c.name).includes(target) || target.includes(norm(c.name)))
+        || null;
+    };
+
+    const existingRows = skipDuplicates
+      ? await db.prepare('SELECT name FROM products WHERE (is_deleted = 0 OR is_deleted IS NULL)').all()
+      : [];
+    const existingNames = new Set(existingRows.map(r => String(r.name || '').trim().toLowerCase()));
+
+    const fallbackCatId = defaultCategoryId ? parseInt(defaultCategoryId) : null;
+    const fallbackSubId = defaultSubcategoryId ? parseInt(defaultSubcategoryId) : null;
+
+    const insertStmt = db.prepare(`
+      INSERT INTO products (
+        name, category_id, subcategory_id, brand, price, old_price,
+        image, images, warranty, wattage, model, description, stock,
+        is_featured, is_bestseller
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)
+    `);
+
+    let importedCount = 0;
+    let skippedCount = 0;
+
+    for (const r of records) {
+      const name = (r.name || r.product_name || '').trim();
+      if (!name) {
+        skippedCount++;
+        continue;
+      }
+      if (skipDuplicates && existingNames.has(name.toLowerCase())) {
+        skippedCount++;
+        continue;
+      }
+
+      let catId = fallbackCatId;
+      let subId = fallbackSubId;
+
+      if (!catId && !subId) {
+        const subMatch = findCategoryMatch(r.subcategory || '');
+        if (subMatch) {
+          if (subMatch.parent_id) {
+            catId = subMatch.parent_id;
+            subId = subMatch.id;
+          } else {
+            catId = subMatch.id;
+          }
+        } else {
+          const mainMatch = findCategoryMatch(r.category || r.main_category || '', null);
+          if (mainMatch) catId = mainMatch.id;
+        }
+      }
+
+      const rawPrice = r.price || r.regular_price || '0';
+      const parsedPrice = parseFloat(rawPrice);
+      const price = Number.isFinite(parsedPrice) ? parsedPrice : 0;
+
+      const rawOldPrice = r.old_price || '';
+      const parsedOldPrice = parseFloat(rawOldPrice);
+      const oldPrice = Number.isFinite(parsedOldPrice) ? parsedOldPrice : null;
+
+      const shortDesc = (r.short_description || '').trim();
+      const fullDesc = (r.full_description || '').trim();
+      let description = (r.description || '').trim();
+      if (!description) {
+        if (shortDesc && fullDesc) {
+          description = fullDesc.includes(shortDesc) ? fullDesc : `${shortDesc}\n\n${fullDesc}`;
+        } else {
+          description = shortDesc || fullDesc || '';
+        }
+      }
+
+      let primaryImage = '';
+      let imagesJson = '[]';
+      if (!skipImages) {
+        const imgUrl = (r.image || r.main_image_url || '').trim();
+        if (imgUrl) {
+          primaryImage = imgUrl;
+          imagesJson = JSON.stringify([imgUrl]);
+        }
+      }
+
+      const stockAvail = String(r.stock_availability || '').toLowerCase();
+      const parsedStock = parseInt(r.stock);
+      const stock = Number.isFinite(parsedStock) ? parsedStock : (stockAvail.includes('out') ? 0 : 50);
+
+      const wattMatch = name.match(/\b(\d+\s*W(?:\s*\/\s*Mtr)?)\b/i);
+      const wattage = (r.wattage || (wattMatch ? wattMatch[1].toUpperCase() : '')).trim();
+      const model = (r.model || r.model_number || '').trim();
+      const warranty = (r.warranty || '').trim();
+      const brand = (r.brand || '').trim();
+
+      await insertStmt.run(
+        name,
+        catId,
+        subId,
+        brand,
+        price,
+        oldPrice,
+        primaryImage,
+        imagesJson,
+        warranty,
+        wattage,
+        model,
+        description,
+        stock
+      );
+
+      existingNames.add(name.toLowerCase());
+      importedCount++;
+    }
+
+    await logActivity(req.user.id, 'Imported Products CSV', `Imported ${importedCount} products (${skippedCount} skipped).`);
+    invalidateMenuCache();
+
+    res.status(201).json({
+      success: true,
+      importedCount,
+      skippedCount,
+      message: `Imported ${importedCount} product(s) successfully${skippedCount > 0 ? ` (${skippedCount} skipped)` : ''}.`
+    });
+  } catch (err) {
+    console.error('CSV import error:', err);
     res.status(500).json({ success: false, message: err.message });
   }
 });

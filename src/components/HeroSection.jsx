@@ -564,7 +564,7 @@ const HeroSection = ({
       <div className={`mobile-menu-drawer ${isMobileMenuOpen ? 'open' : ''}`}>
         <div className="mobile-menu-header">
           <img src="/Superlight-Logo-01.svg" alt="Superlight" className="mobile-drawer-logo" />
-          <button className="close-menu-btn" onClick={() => setIsMobileMenuOpen(false)}>
+          <button className="close-menu-btn" aria-label="Close menu" onClick={() => setIsMobileMenuOpen(false)}>
             <X size={24} />
           </button>
         </div>
@@ -769,7 +769,7 @@ const HeroSection = ({
       {/* Main Header */}
       <div className="main-header">
         <div className="container main-header-content">
-          <button className="mobile-menu-btn" onClick={() => {
+          <button className="mobile-menu-btn" aria-label="Open menu" onClick={() => {
             setIsMobileMenuOpen(true);
             setIsAccountMenuOpen(false);
           }}>
@@ -1330,7 +1330,7 @@ const HeroSection = ({
         >
           <div className="container hero-content-wrapper">
             <div className="hero-text-content">
-              <h3 className="hero-subtitle">ELECTRICAL SOLUTIONS FOR A</h3>
+              <p className="hero-subtitle">ELECTRICAL SOLUTIONS FOR A</p>
               <h1 className="hero-title">
                 <span className="title-pink">Brighter</span><br/>
                 <span className="title-pink">Tomorrow.</span>
@@ -1360,8 +1360,8 @@ const HeroSection = ({
                 ))}
               </div>
               <div className="slider-arrows">
-                <button className="arrow-btn" onClick={prevSlide}><ChevronLeft size={20} /></button>
-                <button className="arrow-btn" onClick={nextSlide}><ChevronRight size={20} /></button>
+                <button className="arrow-btn" aria-label="Previous slide" onClick={prevSlide}><ChevronLeft size={20} /></button>
+                <button className="arrow-btn" aria-label="Next slide" onClick={nextSlide}><ChevronRight size={20} /></button>
               </div>
             </div>
           </div>

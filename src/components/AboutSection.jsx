@@ -10,7 +10,7 @@ const AboutSection = () => {
     <section className="about-section">
       <div className="about-content-wrapper">
         <div className="about-text-content">
-          <h4 className="about-subtitle">ABOUT SUPER LIGHT</h4>
+          <p className="about-subtitle">ABOUT SUPER LIGHT</p>
           <h2 className="about-title">Your Reliable Electrical Trading Partner in Dubai</h2>
           <p className="about-description">
             Super Light Electrical Trading L.L.C. is a trusted supplier of electrical, lighting and building materials in the UAE. We provide high-quality products from leading global brands, serving contractors, businesses and individual customers with reliable solutions and excellent service.
@@ -25,7 +25,7 @@ const AboutSection = () => {
                 <Package size={28} className="feature-icon" />
               </div>
               <div className="feature-text">
-                <h5 className="feature-title">Wide Product Range</h5>
+                <h3 className="feature-title">Wide Product Range</h3>
                 <p className="feature-desc">Electrical, lighting & more</p>
               </div>
             </div>
@@ -35,7 +35,7 @@ const AboutSection = () => {
                 <ShieldCheck size={28} className="feature-icon" />
               </div>
               <div className="feature-text">
-                <h5 className="feature-title">Trusted Global Brands</h5>
+                <h3 className="feature-title">Trusted Global Brands</h3>
                 <p className="feature-desc">100% genuine products</p>
               </div>
             </div>
@@ -45,7 +45,7 @@ const AboutSection = () => {
                 <Headset size={28} className="feature-icon" />
               </div>
               <div className="feature-text">
-                <h5 className="feature-title">Dedicated Support</h5>
+                <h3 className="feature-title">Dedicated Support</h3>
                 <p className="feature-desc">We're here to help</p>
               </div>
             </div>

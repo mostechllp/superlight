@@ -16,7 +16,7 @@ const PromoBanners = () => {
           style={{ backgroundImage: 'url("/Industrial Cable Reels in Bright Warehouse.png")' }}
         >
           <div className="promo-content">
-            <h4 className="promo-subtitle">QUALITY CABLES & WIRING</h4>
+            <p className="promo-subtitle">QUALITY CABLES & WIRING</p>
             <h2 className="promo-title">Reliable Connections<br/>for Every Project.</h2>
             <p className="promo-desc">
               High-quality cables and wiring solutions for residential, commercial and industrial use.
@@ -37,7 +37,7 @@ const PromoBanners = () => {
           onClick={() => navigate('/safety-products')}
         >
           <div className="promo-content">
-            <h4 className="promo-subtitle">SAFETY PRODUCTS</h4>
+            <p className="promo-subtitle">SAFETY PRODUCTS</p>
             <h2 className="promo-title">Safety Equipment for<br/>Professionals.</h2>
             <p className="promo-desc">
               Certified protective gear, high-visibility apparel,<br/>and worksite safety essentials.

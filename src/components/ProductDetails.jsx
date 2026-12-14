@@ -91,8 +91,8 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
             const pPrice = typeof apiMatch.price === 'number' ? `AED ${apiMatch.price.toFixed(2)}` : apiMatch.price;
             const fullImages = (Array.isArray(apiMatch.images) && apiMatch.images.length > 0)
               ? apiMatch.images
-              : (apiMatch.image ? [apiMatch.image] : ['/prod_downlight_1791451418016.png']);
-            const mainImg = fullImages[0];
+              : (apiMatch.image ? [apiMatch.image] : []);
+            const mainImg = fullImages[0] || '';
 
             setActiveProduct({
               ...apiMatch,
@@ -121,7 +121,7 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
     : 'Philips LED Downlight 15W Round (Cool White)');
     
   const pPrice = (typeof activeProduct?.price === 'number' ? `AED ${activeProduct.price.toFixed(2)}` : activeProduct?.price) || 'AED 35.00';
-  const pImage = activeProduct?.image || (Array.isArray(activeProduct?.images) && activeProduct.images.length > 0 ? activeProduct.images[0] : '/prod_downlight_1791451418016.png');
+  const pImage = activeProduct?.image || (Array.isArray(activeProduct?.images) && activeProduct.images.length > 0 ? activeProduct.images[0] : '');
 
   // Brand heuristic or explicit product brand
   let brand = activeProduct?.brand || 'PHILIPS';
@@ -169,7 +169,7 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
 
   const thumbnails = (activeProduct?.images && Array.isArray(activeProduct.images) && activeProduct.images.length > 0)
     ? activeProduct.images.filter(Boolean)
-    : (pImage ? [pImage] : ['/prod_downlight_1791451418016.png']);
+    : (pImage ? [pImage] : []);
 
   const handleQtyChange = (type) => {
     if (type === 'inc') setQuantity(q => q + 1);
@@ -241,13 +241,13 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
 
       const fullImages = (Array.isArray(p.images) && p.images.length > 0)
         ? p.images
-        : (p.image ? [p.image] : ['/prod_downlight_1791451418016.png']);
+        : (p.image ? [p.image] : []);
 
       return {
         ...p,
         realId: p.id,
         price: formattedPrice,
-        image: fullImages[0],
+        image: fullImages[0] || '',
         images: fullImages,
         brand: p.brand || 'Super Light',
         name: p.name
@@ -259,8 +259,8 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
     setActiveProduct(p);
     const pImages = (Array.isArray(p.images) && p.images.length > 0)
       ? p.images
-      : (p.image ? [p.image] : ['/prod_downlight_1791451418016.png']);
-    setActiveImage(pImages[0]);
+      : (p.image ? [p.image] : []);
+    setActiveImage(pImages[0] || '');
     setQuantity(1);
 
     if (onProductClick) {
@@ -311,15 +311,17 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
                 <ChevronLeft size={20} />
               </div>
             )}
-            <img src={activeImage} alt={pName} />
+            {activeImage ? <img src={activeImage} alt={pName} /> : null}
             {thumbnails.length > 1 && (
               <div className="image-nav next" onClick={handleNextImage} title="Next image">
                 <ChevronRight size={20} />
               </div>
             )}
-            <div className="image-expand" onClick={() => window.open(activeImage, '_blank')} title="View full image">
-              <Maximize size={18} />
-            </div>
+            {activeImage ? (
+              <div className="image-expand" onClick={() => window.open(activeImage, '_blank')} title="View full image">
+                <Maximize size={18} />
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -529,12 +531,14 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
                     marginBottom: '16px',
                     overflow: 'hidden'
                   }}>
-                    <img 
-                      src={p.image} 
-                      alt={p.name} 
-                      style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} 
-                      onError={(e) => { e.target.onerror = null; e.target.src = '/prod_downlight_1791451418016.png'; }}
-                    />
+                    {p.image ? (
+                      <img 
+                        src={p.image} 
+                        alt={p.name} 
+                        style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} 
+                        onError={(e) => { e.target.onerror = null; e.target.style.display = 'none'; }}
+                      />
+                    ) : null}
                   </div>
                   {p.brand && (
                     <div style={{

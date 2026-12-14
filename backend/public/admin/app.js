@@ -124,6 +124,16 @@ function setupEventListeners() {
 
   // Product Modals
   document.getElementById('openAddProductModalBtn')?.addEventListener('click', () => openProductModal());
+  document.getElementById('openImportCsvModalBtn')?.addEventListener('click', () => openImportCsvModal());
+  document.getElementById('importCsvForm')?.addEventListener('submit', handleImportCsvSubmit);
+  document.getElementById('importCsvMainCategory')?.addEventListener('change', handleImportCsvMainCategoryChange);
+  document.getElementById('importCsvFileInput')?.addEventListener('change', handleImportCsvFileChange);
+  const importCsvModalEl = document.getElementById('importCsvModal');
+  if (importCsvModalEl) {
+    importCsvModalEl.addEventListener('click', (e) => {
+      if (e.target === importCsvModalEl) closeImportCsvModal();
+    });
+  }
   document.getElementById('productForm')?.addEventListener('submit', handleSaveProduct);
   document.getElementById('prodFormMainCategory')?.addEventListener('change', handleProductMainCategoryChange);
   document.getElementById('prodImagesFileInput')?.addEventListener('change', handleProductImageFilesUpload);
@@ -3820,6 +3830,128 @@ async function saveContactDetails(e) {
     if (btn) {
       btn.disabled = false;
       btn.textContent = 'Save Contact Details';
+    }
+  }
+}
+
+/* ==========================================================================
+   PRODUCTS CSV IMPORT
+   ========================================================================== */
+async function openImportCsvModal() {
+  const modal = document.getElementById('importCsvModal');
+  const form = document.getElementById('importCsvForm');
+  const infoEl = document.getElementById('importCsvPreviewInfo');
+  const mainSelect = document.getElementById('importCsvMainCategory');
+  const subSelect = document.getElementById('importCsvSubcategory');
+
+  if (form) form.reset();
+  if (infoEl) infoEl.textContent = 'Supports standard CSV or WooCommerce product export CSV.';
+
+  if (allCategories.length === 0) {
+    await loadCategories();
+  }
+
+  if (mainSelect) {
+    const mainCats = allCategories.filter(c => !c.parent_id);
+    mainSelect.innerHTML = '<option value="">Auto-detect from CSV</option>' +
+      mainCats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  }
+  if (subSelect) {
+    subSelect.innerHTML = '<option value="">Auto-detect from CSV</option>';
+  }
+
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeImportCsvModal() {
+  const modal = document.getElementById('importCsvModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function handleImportCsvMainCategoryChange() {
+  const mainId = document.getElementById('importCsvMainCategory')?.value;
+  const subSelect = document.getElementById('importCsvSubcategory');
+  if (!subSelect) return;
+
+  if (!mainId) {
+    subSelect.innerHTML = '<option value="">Auto-detect from CSV</option>';
+    return;
+  }
+
+  const mainCat = allCategories.find(c => Number(c.id) === Number(mainId));
+  const subs = (mainCat && Array.isArray(mainCat.subcategories)) ? mainCat.subcategories : [];
+  subSelect.innerHTML = '<option value="">Auto-detect / None</option>' +
+    subs.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+}
+
+async function handleImportCsvFileChange(e) {
+  const file = e.target.files?.[0];
+  const infoEl = document.getElementById('importCsvPreviewInfo');
+  if (!file || !infoEl) return;
+
+  try {
+    const text = await file.text();
+    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+    const approxRows = Math.max(0, lines.length - 1);
+    infoEl.textContent = `Selected: ${file.name} (~${approxRows} row${approxRows === 1 ? '' : 's'})`;
+  } catch (err) {
+    infoEl.textContent = `Selected: ${file.name}`;
+  }
+}
+
+async function handleImportCsvSubmit(e) {
+  e.preventDefault();
+  const fileInput = document.getElementById('importCsvFileInput');
+  const file = fileInput?.files?.[0];
+  if (!file) {
+    showToast('Please select a CSV file first.', 'warning');
+    return;
+  }
+
+  const btn = document.getElementById('btnRunCsvImport');
+  const defaultCategoryId = document.getElementById('importCsvMainCategory')?.value || null;
+  const defaultSubcategoryId = document.getElementById('importCsvSubcategory')?.value || null;
+  const skipImages = document.getElementById('importCsvSkipImages')?.checked ?? true;
+  const skipDuplicates = document.getElementById('importCsvSkipDuplicates')?.checked ?? true;
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Importing...';
+  }
+
+  try {
+    const csvText = await file.text();
+    const res = await fetch(`${API_BASE}/products/import-csv`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify({
+        csvText,
+        defaultCategoryId,
+        defaultSubcategoryId,
+        skipImages,
+        skipDuplicates
+      })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message || `Imported ${data.importedCount} products!`, 'success');
+      closeImportCsvModal();
+      await loadProducts();
+      if (typeof loadDashboardStats === 'function') loadDashboardStats();
+    } else {
+      showToast(data.message || 'CSV import failed.', 'error');
+    }
+  } catch (err) {
+    console.error('CSV import error:', err);
+    showToast('Failed to import CSV products.', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Import Products';
     }
   }
 }

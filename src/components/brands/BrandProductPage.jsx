@@ -290,7 +290,7 @@ const BrandProductPage = ({
       .map(p => {
         let pPrice = typeof p.price === 'number' ? `AED ${p.price.toFixed(2)}` : p.price;
         let pOldPrice = p.old_price ? `AED ${parseFloat(p.old_price).toFixed(2)}` : null;
-        let mainImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '/prod_downlight_1791451418016.png');
+        let mainImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '');
 
         return {
           id: `db-${p.id}`,
@@ -728,13 +728,15 @@ const BrandProductPage = ({
 
                     {/* Image */}
                     <div className="cpp-image-wrapper">
-                      <img 
-                        src={product.image} 
-                        alt={product.name} 
-                        className="cpp-product-img" 
-                        loading="lazy"
-                        onError={(e) => { e.target.onerror = null; e.target.src = '/prod_downlight_1791451418016.png'; }}
-                      />
+                      {product.image ? (
+                        <img 
+                          src={product.image} 
+                          alt={product.name} 
+                          className="cpp-product-img" 
+                          loading="lazy"
+                          onError={(e) => { e.target.onerror = null; e.target.style.display = 'none'; }}
+                        />
+                      ) : null}
                     </div>
 
                     {/* Card Content */}

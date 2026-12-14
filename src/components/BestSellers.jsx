@@ -33,14 +33,14 @@ const BestSellers = ({ onProductClick }) => {
         if (data.success && Array.isArray(data.products) && isMounted) {
           const formatted = data.products.map(p => {
             const pPrice = typeof p.price === 'number' ? `AED ${p.price.toFixed(2)}` : p.price;
-            const mainImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '/prod_downlight_1791451418016.png');
+            const mainImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '');
             return {
               id: `db-${p.id}`,
               realId: p.id,
               name: p.name,
               price: pPrice,
               image: mainImg,
-              images: Array.isArray(p.images) && p.images.length > 0 ? p.images : [mainImg],
+              images: Array.isArray(p.images) && p.images.length > 0 ? p.images : (mainImg ? [mainImg] : []),
               brand: p.brand || '',
               category: p.category_name || '',
               category_name: p.category_name || '',
@@ -91,7 +91,7 @@ const BestSellers = ({ onProductClick }) => {
 
         <div className="best-sellers-header">
           <div className="best-sellers-header-left">
-            <h4 className="best-sellers-subtitle">BEST SELLING PRODUCTS</h4>
+            <p className="best-sellers-subtitle">BEST SELLING PRODUCTS</p>
             <h2 className="best-sellers-title">Our Best Sellers</h2>
           </div>
           <a href="/wires-cables" className="bs-view-all">
@@ -136,7 +136,9 @@ const BestSellers = ({ onProductClick }) => {
                   </button>
 
                   <div className="bs-product-image-wrapper">
-                    <img src={product.image} alt={product.name} className="bs-product-image" />
+                    {product.image ? (
+                      <img src={product.image} alt={product.name} className="bs-product-image" />
+                    ) : null}
                   </div>
 
                   <div className="bs-product-details">

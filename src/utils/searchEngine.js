@@ -324,7 +324,7 @@ export function searchLocalCatalog(rawQuery, { liveProducts = [], liveCategories
     const formattedPrice = `AED ${priceNum.toFixed(2)}`;
     const oldPriceNum = p.old_price ? Number(p.old_price) : (p.oldPrice ? parseFloat(String(p.oldPrice).replace(/[^0-9.]/g, '')) : null);
     const formattedOldPrice = oldPriceNum ? `AED ${oldPriceNum.toFixed(2)}` : null;
-    const mainImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '/prod_downlight_1791451418016.png');
+    const mainImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '');
 
     productPool.push({
       ...p,

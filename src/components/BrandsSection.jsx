@@ -114,7 +114,7 @@ const BrandsSection = () => {
       <div className="container">
         <div className="brands-header">
           <div className="brands-title-wrapper">
-            <h4 className="brands-subtitle">OUR BRANDS</h4>
+            <p className="brands-subtitle">OUR BRANDS</p>
             <h2 className="brands-title">Trusted Global Brands</h2>
           </div>
           <a href="#" className="view-all" onClick={(e) => { e.preventDefault(); navigate('/dewalt'); }}>
@@ -123,7 +123,7 @@ const BrandsSection = () => {
         </div>
 
         <div className="brands-carousel-container">
-          <button className="carousel-arrow left" onClick={scrollLeftBtn}>
+          <button className="carousel-arrow left" aria-label="Previous brands" onClick={scrollLeftBtn}>
             <ChevronLeft size={20} />
           </button>
           
@@ -141,7 +141,7 @@ const BrandsSection = () => {
             ))}
           </div>
 
-          <button className="carousel-arrow right" onClick={scrollRightBtn}>
+          <button className="carousel-arrow right" aria-label="Next brands" onClick={scrollRightBtn}>
             <ChevronRight size={20} />
           </button>
         </div>

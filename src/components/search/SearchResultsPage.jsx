@@ -120,7 +120,7 @@ const SearchResultsPage = ({ onProductClick }) => {
 
       const priceNum = typeof p.price === 'number' ? p.price : parseFloat(String(p.price || '').replace(/[^0-9.]/g, '')) || 0;
       const oldPriceNum = p.old_price ? Number(p.old_price) : (p.oldPrice ? parseFloat(String(p.oldPrice).replace(/[^0-9.]/g, '')) : null);
-      const mainImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '/prod_downlight_1791451418016.png');
+      const mainImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '');
 
       pool.push({
         id: p.realId || p.id,
@@ -130,7 +130,7 @@ const SearchResultsPage = ({ onProductClick }) => {
         rawPrice: priceNum,
         oldPrice: oldPriceNum ? `AED ${oldPriceNum.toFixed(2)}` : null,
         image: mainImg,
-        images: Array.isArray(p.images) && p.images.length > 0 ? p.images : [mainImg],
+        images: Array.isArray(p.images) && p.images.length > 0 ? p.images : (mainImg ? [mainImg] : []),
         brand: (p.brand || '').trim(),
         category_name: p.category_name || p.category || '',
         category_slug: p.category_slug || '',
@@ -569,13 +569,15 @@ const SearchResultsPage = ({ onProductClick }) => {
                     onClick={() => handleProductCardClick(product)}
                   >
                     <div className="srp-card-image-box">
-                      <img 
-                        src={product.image} 
-                        alt={product.name} 
-                        className="srp-card-img" 
-                        loading="lazy"
-                        onError={(e) => { e.target.src = '/prod_downlight_1791451418016.png'; }}
-                      />
+                      {product.image ? (
+                        <img 
+                          src={product.image} 
+                          alt={product.name} 
+                          className="srp-card-img" 
+                          loading="lazy"
+                          onError={(e) => { e.target.style.display = 'none'; }}
+                        />
+                      ) : null}
                       <button 
                         type="button"
                         className={`srp-wishlist-btn ${inWishlist ? 'active' : ''}`}

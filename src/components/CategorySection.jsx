@@ -7,14 +7,14 @@ const DEFAULT_CATEGORIES = [
   { 
     id: 8, 
     name: 'LED Lighting & Special Lamp', 
-    image: '/lights.png',
+    image: '/lights.webp',
     path: '/led-lighting-special-lamp',
     slug: 'led-lighting-special-lamp'
   },
   { 
     id: 5, 
     name: 'Wires & Cables', 
-    image: '/Red Insulated Cable Coil with Exposed Copper Strands.png',
+    image: '/Red Insulated Cable Coil with Exposed Copper Strands.webp',
     path: '/wires-cables',
     slug: 'wires-cables'
   },
@@ -28,42 +28,42 @@ const DEFAULT_CATEGORIES = [
   { 
     id: 12, 
     name: 'Switchgear & Control Panel Products', 
-    image: '/brakers .png',
+    image: '/brakers .webp',
     path: '/switchgear-control-panel-products',
     slug: 'switchgear-control-panel-products'
   },
   { 
     id: 14, 
     name: 'Building Materials', 
-    image: '/painting.png',
+    image: '/painting.webp',
     path: '/building-materials',
     slug: 'building-materials'
   },
   { 
     id: 16, 
     name: 'Safety Products', 
-    image: '/safety.png',
+    image: '/safety.webp',
     path: '/safety-products',
     slug: 'safety-products'
   },
   { 
     id: 18, 
     name: 'AC Spare Parts', 
-    image: '/ac.png',
+    image: '/ac.webp',
     path: '/ac-spare-parts',
     slug: 'ac-spare-parts'
   },
   { 
     id: 80, 
     name: 'Sanitary Ware & Bathroom Fittings', 
-    image: '/Modern Plumbing Supply Showroom.png',
+    image: '/Modern Bathroom Fixtures Catalog Collage.webp',
     path: '/sanitary-ware-bathroom-fittings',
     slug: 'sanitary-ware-bathroom-fittings'
   },
   { 
     id: 81, 
     name: 'Plumbing Fittings', 
-    image: '/Modern Plumbing Fittings Showroom.png',
+    image: '/Plumbing Fittings and Pipes Collection.webp',
     path: '/plumbing-fittings',
     slug: 'plumbing-fittings'
   }
@@ -278,7 +278,7 @@ const CategorySection = () => {
       <div className="container">
         <div className="category-header">
           <div className="header-text">
-            <h4 className="subtitle">SHOP BY CATEGORY</h4>
+            <p className="subtitle">SHOP BY CATEGORY</p>
             <h2 className="title">Explore Our Product Categories</h2>
           </div>
           <div className="category-header-actions">

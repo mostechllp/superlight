@@ -15,7 +15,7 @@ const LightingBanner = () => {
         >
           <div className="lighting-banner-overlay"></div>
           <div className="lighting-banner-content">
-            <h4 className="lighting-subtitle">MODERN LIGHTING SOLUTIONS</h4>
+            <p className="lighting-subtitle">MODERN LIGHTING SOLUTIONS</p>
             <h2 className="lighting-title">Transform Your<br/>Spaces with Light.</h2>
             <p className="lighting-desc">
               Stylish and energy-efficient lighting for homes, offices and commercial projects.

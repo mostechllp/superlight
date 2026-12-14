@@ -165,6 +165,7 @@ function AppContent() {
         goToAcSpareParts={goToAcSpareParts}
         onProductClick={goToDetails}
       />
+      <main>
       <Routes>
         <Route path="/" element={
           <>
@@ -385,6 +386,7 @@ function AppContent() {
         <Route path="/:categorySlug/:subcategorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} />} />
         <Route path="/:categorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} />} />
       </Routes>
+      </main>
       <Footer 
         goToCompanyOverview={goToCompanyOverview} 
         goToAdhesivesToolsHardware={goToAdhesivesToolsHardware} 

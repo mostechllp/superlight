@@ -276,6 +276,10 @@
             </div>
             <div class="table-actions-right" style="display: flex; gap: 8px; align-items: center;">
               <span id="productCountSummary" class="badge-count" style="font-size: 12.5px; color: var(--text-muted); font-weight: 500;"></span>
+              <button class="btn btn-outline" id="openImportCsvModalBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <span>Import CSV</span>
+              </button>
               <button class="btn btn-primary" id="openAddProductModalBtn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span>Add New Product</span>
@@ -1205,6 +1209,58 @@
           <span id="confirmDeleteBtnText">Delete</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT PRODUCTS CSV -->
+  <div id="importCsvModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card" style="max-width: 540px; width: 95%;">
+      <div class="modal-header">
+        <div>
+          <h3>Import Products from CSV</h3>
+          <p style="margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted);">Upload a CSV file to bulk-add products to your catalog.</p>
+        </div>
+        <button class="close-modal-btn" type="button" onclick="closeImportCsvModal()">&times;</button>
+      </div>
+      <form id="importCsvForm">
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="form-group">
+            <label>CSV File *</label>
+            <input type="file" id="importCsvFileInput" accept=".csv,text/csv" required style="padding: 8px; border: 1px dashed var(--border); border-radius: 8px; width: 100%;" />
+            <small id="importCsvPreviewInfo" style="display: block; margin-top: 6px; color: var(--text-muted); font-size: 12px;">Supports standard CSV or WooCommerce product export CSV.</small>
+          </div>
+
+          <div class="form-row-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label>Main Category (Optional)</label>
+              <select id="importCsvMainCategory" class="filter-select" style="width: 100%;">
+                <option value="">Auto-detect from CSV</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Subcategory (Optional)</label>
+              <select id="importCsvSubcategory" class="filter-select" style="width: 100%;">
+                <option value="">Auto-detect from CSV</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; font-size: 13.5px;">
+              <input type="checkbox" id="importCsvSkipImages" checked style="width: 16px; height: 16px;" />
+              <span>Skip images (leave product images empty)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; font-size: 13.5px;">
+              <input type="checkbox" id="importCsvSkipDuplicates" checked style="width: 16px; height: 16px;" />
+              <span>Skip products that already exist by name</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeImportCsvModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnRunCsvImport">Import Products</button>
+        </div>
+      </form>
     </div>
   </div>
 
