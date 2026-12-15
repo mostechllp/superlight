@@ -73,37 +73,34 @@ const FeaturedProducts = ({ onProductClick }) => {
   const displayedProducts = useMemo(() => {
     if (dbProducts.length === 0) return [];
 
-    let pool = dbProducts.filter(p => p.is_featured);
-    if (pool.length === 0) {
-      pool = dbProducts;
-    }
+    const catLower = selectedCategory.toLowerCase();
+    const filtered = selectedCategory === 'All'
+      ? dbProducts
+      : dbProducts.filter(p => {
+          const cat = (p.category_name || p.category || p.category_slug || '').toLowerCase();
+          const name = (p.name || '').toLowerCase();
+          if (catLower === 'lighting') return cat.includes('light') || cat.includes('lamp') || name.includes('light') || name.includes('lamp');
+          if (catLower === 'switches') return cat.includes('switch') || cat.includes('socket') || name.includes('switch') || name.includes('socket');
+          if (catLower === 'cables') return cat.includes('cable') || cat.includes('wire');
+          if (catLower.includes('equipment') || catLower.includes('electrical')) {
+            return cat.includes('switchgear') || cat.includes('control') || cat.includes('plumbing') || name.includes('mcb') || name.includes('mccb') || name.includes('breaker') || name.includes('contactor') || name.includes('distribution board');
+          }
+          if (catLower === 'tools') return cat.includes('tool') || cat.includes('hardware') || cat.includes('building') || name.includes('tester') || name.includes('drill');
+          return true;
+        });
 
-    // Sort latest featured product first (highest/newest ID first)
-    pool = [...pool].sort((a, b) => {
+    const sorted = [...filtered].sort((a, b) => {
+      if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
+      const hasImgA = Boolean(a.image);
+      const hasImgB = Boolean(b.image);
+      if (hasImgA !== hasImgB) return hasImgA ? -1 : 1;
       const idA = typeof a.realId === 'number' ? a.realId : (typeof a.id === 'number' ? a.id : 0);
       const idB = typeof b.realId === 'number' ? b.realId : (typeof b.id === 'number' ? b.id : 0);
       return idB - idA;
     });
 
-    if (selectedCategory === 'All') {
-      // Show only in 1 row (max 5 items)
-      return pool.slice(0, 5);
-    }
-
-    const catLower = selectedCategory.toLowerCase();
-    const filtered = pool.filter(p => {
-      const cat = (p.category_name || p.category || p.category_slug || '').toLowerCase();
-      const name = (p.name || '').toLowerCase();
-      if (catLower === 'lighting') return cat.includes('light') || cat.includes('lamp') || name.includes('light') || name.includes('lamp');
-      if (catLower === 'switches') return cat.includes('switch') || cat.includes('socket') || name.includes('switch') || name.includes('socket');
-      if (catLower === 'cables') return cat.includes('cable') || cat.includes('wire') || name.includes('cable') || name.includes('wire');
-      if (catLower.includes('equipment') || catLower.includes('electrical')) return cat.includes('switchgear') || cat.includes('control') || name.includes('mcb') || name.includes('breaker');
-      if (catLower === 'tools') return cat.includes('tool') || cat.includes('hardware') || name.includes('tester') || name.includes('drill');
-      return true;
-    });
-
     // Show only in 1 row (max 5 items)
-    return filtered.slice(0, 5);
+    return sorted.slice(0, 5);
   }, [dbProducts, selectedCategory]);
 
   return (
