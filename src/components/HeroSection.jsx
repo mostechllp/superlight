@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { searchLocalCatalog, renderHighlightedText, getCategoryPath, getBrandPath } from '../utils/searchEngine';
 import { getProductUrl } from '../utils/productUrl';
 import { useContactDetails } from '../utils/contactDetails';
+import { cachedFetchJson } from '../utils/apiCache';
 
 const HeroSection = ({ 
   isHome = true, 
@@ -127,8 +128,7 @@ const HeroSection = ({
     } catch (e) {}
 
     // 1. Fetch categories directly from backend (including all newly added subcategories)
-    fetch('/api/categories')
-      .then(res => (res && res.ok ? res.json() : null))
+    cachedFetchJson('/api/categories')
       .then(cData => {
         if (cData && cData.success && Array.isArray(cData.categories) && isMounted) {
           const getCatRank = (cat) => {
@@ -160,8 +160,7 @@ const HeroSection = ({
       .catch(() => {});
 
     // 2. Fetch brands directly from backend
-    fetch('/api/brands')
-      .then(res => (res && res.ok ? res.json() : null))
+    cachedFetchJson('/api/brands')
       .then(bData => {
         if (bData && bData.success && Array.isArray(bData.brands) && isMounted) {
           const normalized = bData.brands.map(b => ({
@@ -174,8 +173,7 @@ const HeroSection = ({
       .catch(() => {});
 
     // 3. Fetch products directly from backend
-    fetch('/api/products')
-      .then(res => (res && res.ok ? res.json() : null))
+    cachedFetchJson('/api/products')
       .then(pData => {
         if (pData && pData.success && Array.isArray(pData.products) && isMounted) {
           setAllDbProducts(pData.products);
@@ -480,26 +478,25 @@ const HeroSection = ({
   const defaultSlides = [
     { 
       id: 1, 
-      desktopImage: '/home page banner 1.png',
-      mobileImage: '/Sunlit Modern Dining Kitchen.png'
+      desktopImage: '/home page banner 1.webp',
+      mobileImage: '/Sunlit Modern Dining Kitchen.webp'
     },
     { 
       id: 2, 
-      desktopImage: '/home page banner 2.png',
-      mobileImage: '/Sunlit Luxury Kitchen with Skyline Views.png'
+      desktopImage: '/home page banner 2.webp',
+      mobileImage: '/Sunlit Luxury Kitchen with Skyline Views.webp'
     },
     {
       id: 3, 
-      desktopImage: '/Warm Modern Open-Plan Interior.png',
-      mobileImage: '/Luxurious Warm-Toned Open-Plan Interior.png'
+      desktopImage: '/Warm Modern Open-Plan Interior.webp',
+      mobileImage: '/Luxurious Warm-Toned Open-Plan Interior.webp'
     }
   ];
 
   const [slides, setSlides] = useState(defaultSlides);
 
   useEffect(() => {
-    fetch('/api/banners')
-      .then(res => res.json())
+    cachedFetchJson('/api/banners')
       .then(data => {
         if (data.success && Array.isArray(data.banners) && data.banners.length > 0) {
           setSlides(data.banners.map((b, idx) => ({
@@ -1326,7 +1323,7 @@ const HeroSection = ({
       {isHome && (
         <div 
           className="hero-banner" 
-          style={{ backgroundImage: `url('${isMobile ? (slides[currentSlide]?.mobileImage || slides[currentSlide]?.desktopImage || '/home page banner 1.png') : (slides[currentSlide]?.desktopImage || '/home page banner 1.png')}')`, transition: 'background-image 0.5s ease-in-out' }}
+          style={{ backgroundImage: `url('${isMobile ? (slides[currentSlide]?.mobileImage || slides[currentSlide]?.desktopImage || '/home page banner 1.webp') : (slides[currentSlide]?.desktopImage || '/home page banner 1.webp')}')`, transition: 'background-image 0.5s ease-in-out' }}
         >
           <div className="container hero-content-wrapper">
             <div className="hero-text-content">

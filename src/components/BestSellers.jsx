@@ -4,6 +4,7 @@ import './BestSellers.css';
 import WhatsAppOrderModal, { WhatsAppIcon } from './common/WhatsAppOrderModal';
 import { useShop } from '../context/ShopContext';
 import { useAuth } from '../context/AuthContext';
+import { cachedFetchJson, optimizeImageUrl } from '../utils/apiCache';
 
 const BestSellers = ({ onProductClick }) => {
   const [dbProducts, setDbProducts] = useState([]);
@@ -27,13 +28,13 @@ const BestSellers = ({ onProductClick }) => {
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
-    fetch('/api/products')
-      .then(res => res.json())
+    cachedFetchJson('/api/products')
       .then(data => {
         if (data.success && Array.isArray(data.products) && isMounted) {
           const formatted = data.products.map(p => {
             const pPrice = typeof p.price === 'number' ? `AED ${p.price.toFixed(2)}` : p.price;
-            const mainImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '');
+            const rawImg = (Array.isArray(p.images) && p.images.length > 0) ? p.images[0] : (p.image || '');
+            const mainImg = optimizeImageUrl(rawImg, 400);
             return {
               id: `db-${p.id}`,
               realId: p.id,

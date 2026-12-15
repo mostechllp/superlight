@@ -46,15 +46,26 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 // Serve static assets:
+const staticCacheOptions = {
+  maxAge: '30d',
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    }
+  }
+};
+
 // 1. Backend public folder (contains admin & shared assets)
 const backendPublic = path.join(__dirname, 'public');
 if (fs.existsSync(backendPublic)) {
-  app.use(express.static(backendPublic));
+  app.use(express.static(backendPublic, staticCacheOptions));
 }
 // 1b. Root public folder (for existing product images if deployed together)
 const rootPublic = path.join(__dirname, '..', 'public');
 if (fs.existsSync(rootPublic)) {
-  app.use(express.static(rootPublic));
+  app.use(express.static(rootPublic, staticCacheOptions));
 }
 
 // 2. Uploaded images (Persistent Cloud Storage Layer for Render / Ephemeral hosts)
@@ -2486,7 +2497,7 @@ app.get(/^\/admin(\/.*)?$/, (req, res) => {
 const frontendDistDir = path.join(__dirname, '..', 'dist');
 const frontendIndexHtml = path.join(frontendDistDir, 'index.html');
 if (fs.existsSync(frontendDistDir)) {
-  app.use(express.static(frontendDistDir));
+  app.use(express.static(frontendDistDir, staticCacheOptions));
 }
 
 app.get(/^\/(?!api|admin|uploads).*$/, (req, res) => {

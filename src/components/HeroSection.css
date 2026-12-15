@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 .superlight-hero-container {
   font-family: 'Inter', sans-serif;
   color: #1b253c;
@@ -1233,7 +1231,7 @@ mark.search-highlight {
   width: 100%;
   aspect-ratio: 2048 / 728;
   height: auto;
-  background-image: url('/home page banner 1.png');
+  background-image: url('/home page banner 1.webp');
   background-size: cover;
   background-position: center;
   overflow: hidden;

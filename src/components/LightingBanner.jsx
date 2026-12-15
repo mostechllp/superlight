@@ -11,7 +11,7 @@ const LightingBanner = () => {
       <div className="container">
         <div 
           className="lighting-banner"
-          style={{ backgroundImage: 'url("/Luxurious Warm-Toned Modern Living Room.png")' }}
+          style={{ backgroundImage: 'url("/Luxurious Warm-Toned Modern Living Room.webp")' }}
         >
           <div className="lighting-banner-overlay"></div>
           <div className="lighting-banner-content">

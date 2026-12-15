@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { cachedFetchJson } from './apiCache';
 
 export const DEFAULT_CONTACT_DETAILS = {
   address: 'Superlight Electricals, Rafi Centre,\nNaif - Deira, Dubai, UAE',
@@ -31,8 +32,7 @@ export function normalizeContactDetails(raw) {
 
 export async function fetchLatestContactDetails() {
   try {
-    const res = await fetch('/api/contact-details', { cache: 'no-store' });
-    const data = await res.json();
+    const data = await cachedFetchJson('/api/contact-details');
     if (data.success && data.contactDetails) {
       return normalizeContactDetails(data.contactDetails);
     }

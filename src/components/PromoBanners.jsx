@@ -13,7 +13,7 @@ const PromoBanners = () => {
         {/* Banner 1 */}
         <div 
           className="promo-banner"
-          style={{ backgroundImage: 'url("/Industrial Cable Reels in Bright Warehouse.png")' }}
+          style={{ backgroundImage: 'url("/Industrial Cable Reels in Bright Warehouse.webp")' }}
         >
           <div className="promo-content">
             <p className="promo-subtitle">QUALITY CABLES & WIRING</p>
@@ -31,7 +31,7 @@ const PromoBanners = () => {
         <div 
           className="promo-banner"
           style={{ 
-            backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.45) 0%, transparent 35%), url("/Industrial Safety Gear Still Life.png")',
+            backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.45) 0%, transparent 35%), url("/Industrial Safety Gear Still Life.webp")',
             cursor: 'pointer'
           }}
           onClick={() => navigate('/safety-products')}

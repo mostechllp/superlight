@@ -2,17 +2,18 @@ import React, { useRef, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import './BrandsSection.css';
+import { cachedFetchJson, optimizeImageUrl } from '../utils/apiCache';
 
 const defaultBrands = [
-  { id: 1, name: 'Schneider Electric', image: '/logo/Schneider Electric.png' },
-  { id: 2, name: 'Legrand', image: '/logo/Legrand.png' },
-  { id: 3, name: 'Philips', image: '/logo/philips.png' },
-  { id: 4, name: 'Osram', image: '/logo/osram.png' },
-  { id: 5, name: 'Makita', image: '/logo/makitha.png' },
+  { id: 1, name: 'Schneider Electric', image: '/logo/Schneider Electric.webp' },
+  { id: 2, name: 'Legrand', image: '/logo/Legrand.webp' },
+  { id: 3, name: 'Philips', image: '/logo/philips.webp' },
+  { id: 4, name: 'Osram', image: '/logo/osram.webp' },
+  { id: 5, name: 'Makita', image: '/logo/makitha.webp' },
   { id: 6, name: 'DeWalt', image: '/logo/DeWalt_Logo.svg' },
-  { id: 7, name: 'Belden', image: '/logo/belden.png' },
+  { id: 7, name: 'Belden', image: '/logo/belden.webp' },
   { id: 8, name: 'Fluke', image: '/logo/Fluke_Logo2.webp' },
-  { id: 9, name: 'Ducab', image: '/logo/Ducab.png' }
+  { id: 9, name: 'Ducab', image: '/logo/Ducab.webp' }
 ];
 
 const BrandsSection = () => {
@@ -20,11 +21,12 @@ const BrandsSection = () => {
   const [brandsList, setBrandsList] = useState(defaultBrands);
 
   useEffect(() => {
-    fetch('/api/brands')
-      .then(res => res.json())
+    cachedFetchJson('/api/brands')
       .then(data => {
         if (data.success && Array.isArray(data.brands) && data.brands.length > 0) {
-          const withImages = data.brands.filter(b => b.image && b.image.trim());
+          const withImages = data.brands
+            .filter(b => b.image && b.image.trim())
+            .map(b => ({ ...b, image: optimizeImageUrl(b.image, 280) }));
           if (withImages.length > 0) {
             setBrandsList(withImages);
           }

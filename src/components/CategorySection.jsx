@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import './CategorySection.css';
+import { cachedFetchJson, optimizeImageUrl } from '../utils/apiCache';
 
 const DEFAULT_CATEGORIES = [
   { 
@@ -21,7 +22,7 @@ const DEFAULT_CATEGORIES = [
   { 
     id: 10, 
     name: 'Switches, Sockets & Electrical Accessories', 
-    image: '/switch.png',
+    image: '/switch.webp',
     path: '/switches-sockets-electrical-accessories',
     slug: 'switches-sockets-electrical-accessories'
   },
@@ -110,8 +111,7 @@ const CategorySection = () => {
 
   useEffect(() => {
     let isMounted = true;
-    fetch('/api/categories')
-      .then(res => res.json())
+    cachedFetchJson('/api/categories')
       .then(data => {
         if (data && data.success && Array.isArray(data.categories) && data.categories.length > 0 && isMounted) {
           const updated = DEFAULT_CATEGORIES.map(def => {
@@ -122,7 +122,7 @@ const CategorySection = () => {
                 ...def,
                 name: displayName,
                 id: match.id || def.id,
-                image: match.image || match.icon_url || def.image,
+                image: optimizeImageUrl(match.image || match.icon_url, 320) || def.image,
                 path: def.path || `/${match.slug || def.slug}`
               };
             }

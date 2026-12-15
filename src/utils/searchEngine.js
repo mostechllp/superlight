@@ -90,14 +90,14 @@ export const ALL_CATEGORIES = [
 // Standard comprehensive Brands
 export const ALL_BRANDS = [
   { id: 'brand-dewalt', name: 'DeWalt', slug: 'dewalt', path: '/dewalt', logo: '/logo/DeWalt_Logo.svg' },
-  { id: 'brand-makita', name: 'Makita', slug: 'makita', path: '/makita', logo: '/logo/makitha.png' },
-  { id: 'brand-ducab', name: 'Ducab', slug: 'ducab', path: '/ducab', logo: '/logo/Ducab.png' },
+  { id: 'brand-makita', name: 'Makita', slug: 'makita', path: '/makita', logo: '/logo/makitha.webp' },
+  { id: 'brand-ducab', name: 'Ducab', slug: 'ducab', path: '/ducab', logo: '/logo/Ducab.webp' },
   { id: 'brand-fluke', name: 'Fluke', slug: 'fluke', path: '/fluke', logo: '/logo/Fluke_Logo2.webp' },
-  { id: 'brand-philips', name: 'Philips', slug: 'philips', path: '/philips', logo: '/logo/philips.png' },
-  { id: 'brand-osram', name: 'Osram', slug: 'osram', path: '/osram', logo: '/logo/osram.png' },
-  { id: 'brand-belden', name: 'Belden', slug: 'belden', path: '/belden', logo: '/logo/belden.png' },
-  { id: 'brand-legrand', name: 'Legrand', slug: 'legrand', path: '/legrand', logo: '/logo/Legrand.png' },
-  { id: 'brand-schneider', name: 'Schneider Electric', slug: 'schneider-electric', path: '/schneider-electric', logo: '/logo/Schneider Electric.png' },
+  { id: 'brand-philips', name: 'Philips', slug: 'philips', path: '/philips', logo: '/logo/philips.webp' },
+  { id: 'brand-osram', name: 'Osram', slug: 'osram', path: '/osram', logo: '/logo/osram.webp' },
+  { id: 'brand-belden', name: 'Belden', slug: 'belden', path: '/belden', logo: '/logo/belden.webp' },
+  { id: 'brand-legrand', name: 'Legrand', slug: 'legrand', path: '/legrand', logo: '/logo/Legrand.webp' },
+  { id: 'brand-schneider', name: 'Schneider Electric', slug: 'schneider-electric', path: '/schneider-electric', logo: '/logo/Schneider Electric.webp' },
   { id: 'brand-abb', name: 'ABB', slug: 'abb', path: '/switchgear-control-panel-products', logo: null },
   { id: 'brand-eaton', name: 'Eaton', slug: 'eaton', path: '/switchgear-control-panel-products', logo: null },
   { id: 'brand-himel', name: 'Himel', slug: 'himel', path: '/switchgear-control-panel-products', logo: null }

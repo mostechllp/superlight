@@ -55,9 +55,13 @@ const AboutSection = () => {
       
       <div className="about-image-wrapper">
         <img 
-          src="/Modern Superlight Corporate Building.png" 
+          src="/Modern Superlight Corporate Building.webp" 
           alt="Super Light Corporate Building" 
           className="about-image"
+          loading="lazy"
+          decoding="async"
+          width="862"
+          height="575"
         />
       </div>
     </section>
