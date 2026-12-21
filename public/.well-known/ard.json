@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "name": "Superlight Electrical Trading L.L.C.",
+  "description": "Distributor and supplier of LED lighting, wires and cables, electrical accessories, switchgear, tools, safety products, plumbing, and AC spare parts in Dubai, UAE.",
+  "url": "https://www.superlight.ae/",
+  "llms_txt": "https://www.superlight.ae/llms.txt",
+  "sitemap": "https://www.superlight.ae/sitemap.xml",
+  "contact": {
+    "url": "https://www.superlight.ae/contact-us",
+    "telephone": "+971 42955679",
+    "address": "Superlight Electricals, Rafi Centre, Naif, Dubai, UAE"
+  },
+  "resources": [
+    {
+      "name": "Company Overview",
+      "url": "https://www.superlight.ae/company-overview",
+      "type": "webpage"
+    },
+    {
+      "name": "About Us",
+      "url": "https://www.superlight.ae/about-us",
+      "type": "webpage"
+    },
+    {
+      "name": "FAQs",
+      "url": "https://www.superlight.ae/faqs",
+      "type": "webpage"
+    },
+    {
+      "name": "LED Lighting & Special Lamps",
+      "url": "https://www.superlight.ae/led-lighting-special-lamp",
+      "type": "collection"
+    },
+    {
+      "name": "Wires & Cables",
+      "url": "https://www.superlight.ae/wires-cables",
+      "type": "collection"
+    },
+    {
+      "name": "Switches, Sockets & Electrical Accessories",
+      "url": "https://www.superlight.ae/switches-sockets-electrical-accessories",
+      "type": "collection"
+    },
+    {
+      "name": "Switchgear & Control Panel Products",
+      "url": "https://www.superlight.ae/switchgear-control-panel-products",
+      "type": "collection"
+    }
+  ]
+}

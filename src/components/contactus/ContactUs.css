@@ -1,5 +1,4 @@
 /* ContactUs.css */
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 
 .contact-page {
   font-family: 'Inter', sans-serif;
@@ -147,7 +146,7 @@
   margin-bottom: 16px;
 }
 
-.feature-text h4 {
+.feature-text h2 {
   font-size: 1rem;
   font-weight: 700;
   margin-bottom: 8px;
@@ -208,7 +207,7 @@
   flex-shrink: 0;
 }
 
-.detail-text h4 {
+.detail-text h3 {
   font-size: 1.05rem;
   font-weight: 700;
   margin-top: 0;

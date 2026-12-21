@@ -224,7 +224,7 @@ const CompanyOverview = () => {
                   <Zap size={18} />
                 </div>
                 <div>
-                  <h4 className="co-industry-title">{ind.title}</h4>
+                  <h3 className="co-industry-title">{ind.title}</h3>
                   <p className="co-industry-desc">{ind.desc}</p>
                 </div>
               </div>

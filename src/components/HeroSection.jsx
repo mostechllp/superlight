@@ -756,9 +756,9 @@ const HeroSection = ({
             </div>
           </div>
           <div className="top-bar-right">
-            <span className="top-bar-item" style={{fontWeight: '600'}}>Email: {contactDetails.email}</span>
+            <a href={`mailto:${contactDetails.email || ''}`} className="top-bar-item" style={{fontWeight: '600'}}>Email: {contactDetails.email}</a>
             <span className="divider" style={{marginLeft: '4px', marginRight: '4px'}}>|</span>
-            <span className="top-bar-item" style={{fontWeight: '600'}}>WhatsApp: {contactDetails.whatsapp_number}</span>
+            <a href={`https://wa.me/${(contactDetails.whatsapp_number || '').replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="top-bar-item" style={{fontWeight: '600'}}>WhatsApp: {contactDetails.whatsapp_number}</a>
           </div>
         </div>
       </div>

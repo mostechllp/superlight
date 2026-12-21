@@ -26,7 +26,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: #e6005c;
+  color: #c2004d;
   display: inline-block;
   margin-bottom: 10px;
 }
@@ -60,7 +60,7 @@
   align-items: center;
   gap: 8px;
   background: rgba(230, 0, 92, 0.08);
-  color: #e6005c;
+  color: #c2004d;
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 12px;
@@ -449,7 +449,7 @@
   height: 58px;
   border-radius: 16px;
   background: rgba(230, 0, 92, 0.08);
-  color: #e6005c;
+  color: #c2004d;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -784,7 +784,7 @@
   height: 38px;
   border-radius: 10px;
   background: rgba(230, 0, 92, 0.08);
-  color: #e6005c;
+  color: #c2004d;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -220,13 +220,13 @@ _Order recorded & submitted via Super Light Online Store_`;
                         </div>
                         <div className="cart-product-info">
                           <span className="cart-product-brand">{(item.brand || '').toUpperCase()}</span>
-                          <h4 
+                          <h2 
                             className="cart-product-name"
                             onClick={() => handleProductClick(item)}
                             title={item.name}
                           >
                             {(item.name || '').toUpperCase()}
-                          </h4>
+                          </h2>
                         </div>
                       </div>
 
@@ -296,7 +296,7 @@ _Order recorded & submitted via Super Light Online Store_`;
 
             {/* Right: Order Summary */}
             <div className="cart-summary-card">
-              <h3 className="cart-summary-title">Order Summary</h3>
+              <h2 className="cart-summary-title">Order Summary</h2>
 
               {/* Summary Breakdown */}
               <div className="cart-summary-row">
