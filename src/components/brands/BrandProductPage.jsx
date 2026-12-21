@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import './BrandProductPage.css';
 import WhatsAppOrderModal, { WhatsAppIcon } from '../common/WhatsAppOrderModal';
+import Pagination, { usePagination } from '../common/Pagination';
 import { useShop } from '../../context/ShopContext';
 import { useAuth } from '../../context/AuthContext';
 import { getProductUrl } from '../../utils/productUrl';
@@ -446,6 +447,19 @@ const BrandProductPage = ({
     return list;
   }, [combinedProducts, selectedSubcategory, dynamicSubcategories, selectedMaxPrice, sortBy]);
 
+  const {
+    currentPage,
+    totalPages,
+    startIndex,
+    endIndex,
+    paginatedItems: paginatedProducts,
+    handlePageChange
+  } = usePagination(
+    filteredProducts,
+    12,
+    `${location.pathname}|${selectedSubcategory}|${selectedMaxPrice}|${sortBy}`
+  );
+
   // Clean banner image path for CSS url (encode spaces)
   const encodedBanner = encodeURI(bannerImage || '');
   const displayTitle = heroTitle || `${brandName} Brand Products`;
@@ -496,7 +510,7 @@ const BrandProductPage = ({
         {/* Left Sidebar Filter */}
         <aside className="cpp-sidebar">
           <div className="cpp-filter-header">
-            <h3 className="cpp-filter-title">Filters</h3>
+            <h2 className="cpp-filter-title">Filters</h2>
             <button 
               type="button" 
               className="cpp-reset-btn" 
@@ -514,7 +528,7 @@ const BrandProductPage = ({
               className="cpp-group-header" 
               onClick={() => setIsSubcategoriesOpen(!isSubcategoriesOpen)}
             >
-              <h4 className="cpp-group-title">Subcategories</h4>
+              <h3 className="cpp-group-title">Subcategories</h3>
               {isSubcategoriesOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             </div>
 
@@ -547,7 +561,7 @@ const BrandProductPage = ({
           {/* Price Range Block */}
           <div className="cpp-filter-group">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <h4 className="cpp-group-title" style={{ margin: 0 }}>Price Range (AED)</h4>
+              <h3 className="cpp-group-title" style={{ margin: 0 }}>Price Range (AED)</h3>
               {isPriceFiltered && (
                 <button
                   type="button"
@@ -570,6 +584,7 @@ const BrandProductPage = ({
             <div className="cpp-slider-wrapper">
               <input 
                 type="range" 
+                aria-label="Maximum price"
                 min="0" 
                 max={catalogMaxPrice} 
                 step={catalogMaxPrice > 5000 ? 50 : 25}
@@ -599,7 +614,7 @@ const BrandProductPage = ({
               </div>
             )}
             
-            <h5 className="cpp-brand-spec-title">{brandName} Specification</h5>
+            <h3 className="cpp-brand-spec-title">{brandName} Specification</h3>
             <p className="cpp-brand-spec-tagline">{brandInfo.tagline}</p>
 
             <div className="cpp-brand-spec-divider"></div>
@@ -629,7 +644,9 @@ const BrandProductPage = ({
             <div className="cpp-top-title-group">
               <h2 className="cpp-main-heading">All {brandName} Products</h2>
               <span className="cpp-top-count">
-                Showing 1 - {filteredProducts.length} of {combinedProducts.length} products
+                {filteredProducts.length > 0
+                  ? `Showing ${startIndex + 1} - ${endIndex} of ${filteredProducts.length} products`
+                  : 'Showing 0 products'}
               </span>
             </div>
 
@@ -688,8 +705,9 @@ const BrandProductPage = ({
               ))}
             </div>
           ) : filteredProducts.length > 0 ? (
-            <div className={`cpp-products-grid ${viewMode === 'list' ? 'list-view' : ''}`}>
-              {filteredProducts.map((product) => {
+            <>
+              <div className={`cpp-products-grid ${viewMode === 'list' ? 'list-view' : ''}`}>
+                {paginatedProducts.map((product) => {
                 const isFavorited = isInWishlist(product.id);
                 const isAdded = !!addedCart[product.id];
 
@@ -825,7 +843,13 @@ const BrandProductPage = ({
                   </div>
                 );
               })}
-            </div>
+              </div>
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            </>
           ) : (
             <div className="cpp-empty-state">
               <p>No products found matching your current filter.</p>
@@ -1025,6 +1049,7 @@ const BrandProductPage = ({
                     <div className="cpp-slider-wrapper" style={{ marginTop: '14px' }}>
                       <input 
                         type="range" 
+                        aria-label="Maximum price"
                         min="0" 
                         max={catalogMaxPrice} 
                         step={catalogMaxPrice > 5000 ? 50 : 25}

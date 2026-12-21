@@ -103,10 +103,10 @@ const AboutUs = () => {
                   <span className="about-mv-tag">OUR VISION</span>
                   <span className="about-mv-pink-line"></span>
                 </div>
-                <h3 className="about-mv-heading">
+                <h2 className="about-mv-heading">
                   Building a Brighter <br />
                   <span className="title-pink">Tomorrow</span>
-                </h3>
+                </h2>
               </div>
             </div>
             <p className="about-mv-desc">
@@ -128,10 +128,10 @@ const AboutUs = () => {
                   <span className="about-mv-tag">OUR MISSION</span>
                   <span className="about-mv-pink-line"></span>
                 </div>
-                <h3 className="about-mv-heading">
+                <h2 className="about-mv-heading">
                   Delivering Value <br />
                   <span className="title-pink">Every Day</span>
-                </h3>
+                </h2>
               </div>
             </div>
             <p className="about-mv-desc">

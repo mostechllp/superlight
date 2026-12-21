@@ -49,7 +49,7 @@ const Footer = ({ goToCompanyOverview }) => {
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-title">Shop Categories</h4>
+            <h3 className="footer-title">Shop Categories</h3>
             <ul className="footer-links">
               <li><a href="/led-lighting-special-lamp" onClick={(e) => handleNav(e, '/led-lighting-special-lamp')}>LED Lighting & Special Lamp</a></li>
               <li><a href="/wires-cables" onClick={(e) => handleNav(e, '/wires-cables')}>Wires & Cables</a></li>
@@ -64,7 +64,7 @@ const Footer = ({ goToCompanyOverview }) => {
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-title">Quick Links</h4>
+            <h3 className="footer-title">Quick Links</h3>
             <ul className="footer-links">
               <li><a href="/company-overview" onClick={(e) => { e.preventDefault(); if (goToCompanyOverview) goToCompanyOverview(); else navigate('/company-overview'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Company Overview</a></li>
               <li><a href="/about-us" onClick={(e) => handleNav(e, '/about-us')}>About Us</a></li>
@@ -75,7 +75,7 @@ const Footer = ({ goToCompanyOverview }) => {
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-title">Customer Support</h4>
+            <h3 className="footer-title">Customer Support</h3>
             <ul className="footer-links">
               <li><a href="/cart" onClick={(e) => handleNav(e, '/cart')}>Shopping Cart</a></li>
               <li><a href="/wishlist" onClick={(e) => handleNav(e, '/wishlist')}>My Wishlist</a></li>
@@ -86,7 +86,7 @@ const Footer = ({ goToCompanyOverview }) => {
           </div>
 
           <div className="footer-col footer-contact">
-            <h4 className="footer-title">Contact Information</h4>
+            <h3 className="footer-title">Contact Information</h3>
             <ul className="contact-info">
               <li>
                 <MapPin size={16} className="contact-icon" /> 

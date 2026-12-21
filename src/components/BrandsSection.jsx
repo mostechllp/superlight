@@ -138,7 +138,7 @@ const BrandsSection = () => {
                 style={{ cursor: 'pointer' }}
                 title={`Shop ${brand.name}`}
               >
-                <img src={brand.image} alt={brand.name} className="brand-logo" />
+                <img src={brand.image} alt={brand.name} className="brand-logo" width="120" height="45" />
               </div>
             ))}
           </div>

@@ -5,7 +5,25 @@ import {
   ChevronLeft, ChevronRight, CheckCircle2, AlertCircle, Loader2 
 } from 'lucide-react';
 import { useContactDetails } from '../../utils/contactDetails';
+import { useJsonLd } from '../../utils/useJsonLd';
 import './ContactUs.css';
+
+const STORE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: 'Superlight',
+  image: 'https://www.superlight.ae/Superlight-Logo-01.svg',
+  '@id': '',
+  url: 'https://www.superlight.ae/',
+  telephone: '+971 42955679',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Superlight Electricals, Rafi Centre, Naif',
+    addressLocality: 'Dubai',
+    postalCode: '',
+    addressCountry: 'AE'
+  }
+};
 
 const renderMultiline = (text = '') =>
   text.split('\n').map((line, idx, arr) => (
@@ -17,6 +35,7 @@ const renderMultiline = (text = '') =>
 
 const ContactUs = () => {
   const contactDetails = useContactDetails();
+  useJsonLd('store-schema', STORE_SCHEMA);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -123,28 +142,28 @@ const ContactUs = () => {
         <div className="feature-card">
           <div className="icon-wrap"><Headphones size={24} strokeWidth={1.5} /></div>
           <div className="feature-text">
-            <h4>Quick Response</h4>
+            <h2>Quick Response</h2>
             <p>We value your time and ensure prompt replies</p>
           </div>
         </div>
         <div className="feature-card">
           <div className="icon-wrap"><Users size={24} strokeWidth={1.5} /></div>
           <div className="feature-text">
-            <h4>Expert Support</h4>
+            <h2>Expert Support</h2>
             <p>Our team is ready to assist you</p>
           </div>
         </div>
         <div className="feature-card">
           <div className="icon-wrap"><ShieldCheck size={24} strokeWidth={1.5} /></div>
           <div className="feature-text">
-            <h4>Reliable Service</h4>
+            <h2>Reliable Service</h2>
             <p>Trusted support for all your requirements</p>
           </div>
         </div>
         <div className="feature-card">
           <div className="icon-wrap"><Gem size={24} strokeWidth={1.5} /></div>
           <div className="feature-text">
-            <h4>Partnership Opportunities</h4>
+            <h2>Partnership Opportunities</h2>
             <p>Let's grow together</p>
           </div>
         </div>
@@ -159,7 +178,7 @@ const ContactUs = () => {
           <div className="detail-item">
             <div className="icon-wrap"><MapPin size={24} strokeWidth={1.5} /></div>
             <div className="detail-text">
-               <h4>Address</h4>
+               <h3>Address</h3>
                <p>
                  {contactDetails.map_url ? (
                    <a 
@@ -181,7 +200,7 @@ const ContactUs = () => {
           <div className="detail-item">
             <div className="icon-wrap"><Phone size={24} strokeWidth={1.5} /></div>
             <div className="detail-text">
-               <h4>Phone</h4>
+               <h3>Phone</h3>
                <p>{renderMultiline(contactDetails.phone)}</p>
             </div>
           </div>
@@ -189,7 +208,7 @@ const ContactUs = () => {
           <div className="detail-item">
             <div className="icon-wrap"><Mail size={24} strokeWidth={1.5} /></div>
             <div className="detail-text">
-               <h4>Email</h4>
+               <h3>Email</h3>
                <p>{contactDetails.email}</p>
             </div>
           </div>
@@ -197,13 +216,13 @@ const ContactUs = () => {
           <div className="detail-item">
             <div className="icon-wrap"><Clock size={24} strokeWidth={1.5} /></div>
             <div className="detail-text">
-               <h4>Working Hours</h4>
+               <h3>Working Hours</h3>
                <p>
                  {renderMultiline(contactDetails.working_hours)}
                  {contactDetails.working_hours_note && (
                    <>
                      <br />
-                     <span style={{fontSize: '0.85rem', color: '#9ca3af'}}>{contactDetails.working_hours_note}</span>
+                     <span style={{fontSize: '0.85rem', color: '#475569'}}>{contactDetails.working_hours_note}</span>
                    </>
                  )}
                </p>
@@ -229,8 +248,9 @@ const ContactUs = () => {
 
              <div className="form-row">
                 <div className="form-group">
-                   <label>Your Name <span>*</span></label>
+                   <label htmlFor="contact-name">Your Name <span>*</span></label>
                    <input 
+                     id="contact-name"
                      type="text" 
                      name="name" 
                      value={formData.name} 
@@ -240,8 +260,9 @@ const ContactUs = () => {
                    />
                 </div>
                 <div className="form-group">
-                   <label>Your Email <span>*</span></label>
+                   <label htmlFor="contact-email">Your Email <span>*</span></label>
                    <input 
+                     id="contact-email"
                      type="email" 
                      name="email" 
                      value={formData.email} 
@@ -254,8 +275,9 @@ const ContactUs = () => {
              
              <div className="form-row">
                 <div className="form-group">
-                   <label>Phone Number</label>
+                   <label htmlFor="contact-phone">Phone Number</label>
                    <input 
+                     id="contact-phone"
                      type="tel" 
                      name="phone" 
                      value={formData.phone} 
@@ -264,8 +286,9 @@ const ContactUs = () => {
                    />
                 </div>
                 <div className="form-group">
-                   <label>Subject <span>*</span></label>
+                   <label htmlFor="contact-subject">Subject <span>*</span></label>
                    <select 
+                     id="contact-subject"
                      name="subject" 
                      value={formData.subject} 
                      onChange={handleChange} 
@@ -282,8 +305,9 @@ const ContactUs = () => {
              </div>
 
              <div className="form-group full-width">
-                <label>Your Message <span>*</span></label>
+                <label htmlFor="contact-message">Your Message <span>*</span></label>
                 <textarea 
+                  id="contact-message"
                   name="message" 
                   value={formData.message} 
                   onChange={handleChange} 

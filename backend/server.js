@@ -47,6 +47,7 @@ const upload = multer({ storage });
 
 // Serve static assets:
 const staticCacheOptions = {
+  dotfiles: 'allow',
   maxAge: '30d',
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.html')) {

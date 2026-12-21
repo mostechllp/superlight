@@ -163,7 +163,7 @@ const FeaturedProducts = ({ onProductClick }) => {
                 
                 <div className="bs-product-image-wrapper product-image-wrapper">
                   {product.image ? (
-                    <img src={product.image} alt={product.name} className="bs-product-image product-image" />
+                    <img src={product.image} alt={product.name} className="bs-product-image product-image" width="200" height="200" />
                   ) : null}
                 </div>
                 

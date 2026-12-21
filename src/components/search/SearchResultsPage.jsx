@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import './SearchResultsPage.css';
 import WhatsAppOrderModal, { WhatsAppIcon } from '../common/WhatsAppOrderModal';
+import Pagination, { usePagination } from '../common/Pagination';
 import { useShop } from '../../context/ShopContext';
 import { useAuth } from '../../context/AuthContext';
 import { getProductUrl, STATIC_CATALOG } from '../../utils/productUrl';
@@ -227,6 +228,17 @@ const SearchResultsPage = ({ onProductClick }) => {
 
     return list;
   }, [searchMatchedProducts, selectedCategory, selectedBrand, selectedMaxPrice, sortBy]);
+
+  const {
+    currentPage,
+    totalPages,
+    paginatedItems: paginatedProducts,
+    handlePageChange
+  } = usePagination(
+    filteredProducts,
+    12,
+    `${query}|${selectedCategory}|${selectedBrand}|${selectedMaxPrice}|${sortBy}`
+  );
 
   // Distinct categories and brands for sidebar filters
   const filterOptions = useMemo(() => {
@@ -557,8 +569,9 @@ const SearchResultsPage = ({ onProductClick }) => {
 
           {/* Product Cards Grid / List OR Empty State */}
           {filteredProducts.length > 0 ? (
-            <div className={`srp-product-list ${viewMode === 'list' ? 'srp-list-view' : 'srp-grid-view'}`}>
-              {filteredProducts.map(product => {
+            <>
+              <div className={`srp-product-list ${viewMode === 'list' ? 'srp-list-view' : 'srp-grid-view'}`}>
+                {paginatedProducts.map(product => {
                 const inWishlist = isInWishlist(product.id);
                 const isJustAdded = addedCartAlert[product.id];
 
@@ -674,7 +687,13 @@ const SearchResultsPage = ({ onProductClick }) => {
                   </div>
                 );
               })}
-            </div>
+              </div>
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            </>
           ) : (
             /* NO PRODUCTS FOUND EMPTY STATE */
             <div className="srp-empty-state-card">

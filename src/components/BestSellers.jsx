@@ -138,7 +138,7 @@ const BestSellers = ({ onProductClick }) => {
 
                   <div className="bs-product-image-wrapper">
                     {product.image ? (
-                      <img src={product.image} alt={product.name} className="bs-product-image" />
+                      <img src={product.image} alt={product.name} className="bs-product-image" width="200" height="200" />
                     ) : null}
                   </div>
 

@@ -1,0 +1,27 @@
+# Superlight Electrical Trading L.L.C.
+
+> Superlight is a UAE-based distributor and supplier of LED lighting solutions, wires and cables, electrical accessories, switchgear, building materials, plumbing fittings, sanitary ware, safety products, and AC spare parts in Dubai, UAE.
+
+## Company Information
+- [Home](https://www.superlight.ae/): Main storefront, featured products, best sellers, and brand partners.
+- [Company Overview](https://www.superlight.ae/company-overview): Executive overview, capabilities, and sectors served in the UAE.
+- [About Us](https://www.superlight.ae/about-us): Company vision, mission, journey, and trusted brands.
+- [Contact Us](https://www.superlight.ae/contact-us): Address (Rafi Centre, Naif, Dubai, UAE), phone (+971 42955679), email, and inquiry form.
+- [FAQs](https://www.superlight.ae/faqs): Frequently asked questions on orders, receipts, returns, restocks, and UAE/GCC shipping.
+
+## Product Categories
+- [LED Lighting & Special Lamps](https://www.superlight.ae/led-lighting-special-lamp)
+- [Wires & Cables](https://www.superlight.ae/wires-cables)
+- [Switches, Sockets & Electrical Accessories](https://www.superlight.ae/switches-sockets-electrical-accessories)
+- [Switchgear & Control Panel Products](https://www.superlight.ae/switchgear-control-panel-products)
+- [Home Automation](https://www.superlight.ae/home-automation)
+- [Building Materials](https://www.superlight.ae/building-materials)
+- [Plumbing Fittings](https://www.superlight.ae/plumbing-fittings)
+- [Sanitary Ware & Bathroom Fittings](https://www.superlight.ae/sanitary-ware-bathroom-fittings)
+- [Adhesives, Tools & Hardware](https://www.superlight.ae/adhesives-tools-hardware)
+- [Safety Products](https://www.superlight.ae/safety-products)
+- [AC Spare Parts](https://www.superlight.ae/ac-spare-parts)
+
+## Sitemap & Discovery
+- [XML Sitemap](https://www.superlight.ae/sitemap.xml)
+- [ARD Manifest](https://www.superlight.ae/.well-known/ard.json)
