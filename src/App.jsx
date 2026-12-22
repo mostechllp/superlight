@@ -40,6 +40,7 @@ import SearchResultsPage from './components/search/SearchResultsPage'
 import LoginPage from './components/auth/LoginPage'
 import RegisterPage from './components/auth/RegisterPage'
 import { getProductUrl } from './utils/productUrl'
+import { getCanonicalUrl } from './utils/canonicalUrl'
 import './App.css'
 
 function AppContent() {
@@ -49,6 +50,15 @@ function AppContent() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    const canonicalUrl = getCanonicalUrl(location.pathname);
+    let canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalUrl);
   }, [location.pathname]);
 
   const goToDetails = (product) => {
