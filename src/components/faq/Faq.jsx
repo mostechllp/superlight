@@ -3,6 +3,15 @@ import { Plus, Minus } from 'lucide-react';
 import { useJsonLd } from '../../utils/useJsonLd';
 import './Faq.css';
 
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.superlight.ae/' },
+    { '@type': 'ListItem', position: 2, name: 'Have Any Questions?', item: 'https://www.superlight.ae/faqs' }
+  ]
+};
+
 const FAQ_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -54,6 +63,7 @@ const Faq = () => {
   const [activeFaq, setActiveFaq] = useState(0);
 
   useJsonLd('faq-page-schema', FAQ_SCHEMA);
+  useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
 
   const toggleFaq = (index) => {
     setActiveFaq(activeFaq === index ? null : index);

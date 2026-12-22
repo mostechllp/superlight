@@ -18,9 +18,20 @@ import {
   Sparkles
 } from 'lucide-react';
 import './CompanyOverview.css';
+import { useJsonLd } from '../../utils/useJsonLd';
+
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.superlight.ae/' },
+    { '@type': 'ListItem', position: 2, name: 'Powering A Brighter Tomorrow.', item: 'https://www.superlight.ae/company-overview' }
+  ]
+};
 
 const CompanyOverview = () => {
   const navigate = useNavigate();
+  useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
 
   useEffect(() => {
     window.scrollTo(0, 0);

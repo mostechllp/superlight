@@ -1,7 +1,18 @@
 import React from 'react';
 import BrandProductPage from './BrandProductPage';
+import { useJsonLd } from '../../utils/useJsonLd';
+
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.superlight.ae/' },
+    { '@type': 'ListItem', position: 2, name: 'DeWalt Brand Products', item: 'https://www.superlight.ae/dewalt' }
+  ]
+};
 
 const DewaltBrand = ({ onProductClick }) => {
+  useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
   return (
     <BrandProductPage
       brandName="DeWalt"

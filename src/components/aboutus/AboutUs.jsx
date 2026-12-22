@@ -2,9 +2,20 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import './AboutUs.css';
 import { ArrowRight, Target, Eye, Calendar, Users, Handshake, Store, Award, ClipboardCheck } from 'lucide-react';
+import { useJsonLd } from '../../utils/useJsonLd';
+
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.superlight.ae/' },
+    { '@type': 'ListItem', position: 2, name: 'About Us', item: 'https://superlight.ae/about-us' }
+  ]
+};
 
 const AboutUs = () => {
   const navigate = useNavigate();
+  useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
   const trustedBrands = [
     { id: 1, name: 'Schneider Electric', logo: '/logo/Schneider Electric.png' },
     { id: 2, name: 'Legrand', logo: '/logo/Legrand.png' },

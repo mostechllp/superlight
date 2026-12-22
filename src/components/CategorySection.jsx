@@ -337,6 +337,8 @@ const CategorySection = () => {
                       src={category.image} 
                       alt={category.name} 
                       className="category-image" 
+                      width="200"
+                      height="200"
                       loading="lazy"
                     />
                   </div>

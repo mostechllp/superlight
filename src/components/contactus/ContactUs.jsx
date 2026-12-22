@@ -8,6 +8,15 @@ import { useContactDetails } from '../../utils/contactDetails';
 import { useJsonLd } from '../../utils/useJsonLd';
 import './ContactUs.css';
 
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.superlight.ae/' },
+    { '@type': 'ListItem', position: 2, name: 'Contact Us', item: 'https://www.superlight.ae/contact-us' }
+  ]
+};
+
 const STORE_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'Store',
@@ -36,6 +45,7 @@ const renderMultiline = (text = '') =>
 const ContactUs = () => {
   const contactDetails = useContactDetails();
   useJsonLd('store-schema', STORE_SCHEMA);
+  useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
   const [formData, setFormData] = useState({
     name: '',
     email: '',

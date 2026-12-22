@@ -10,6 +10,10 @@ export function useJsonLd(id, schema) {
       existing.remove();
     }
 
+    if (!schema) {
+      return undefined;
+    }
+
     const script = document.createElement('script');
     script.type = 'application/ld+json';
     script.id = id;

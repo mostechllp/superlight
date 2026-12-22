@@ -97,6 +97,16 @@
   line-height: 1.4;
 }
 
+.contact-info a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.contact-info a:hover {
+  color: #ffffff;
+}
+
 .contact-icon {
   color: #94a3b8;
   flex-shrink: 0;
