@@ -2,6 +2,7 @@ import React from 'react';
 import CategoryProductPage from '../common/CategoryProductPage';
 import './SwitchgearControlPanelProducts.css';
 import { usePageMeta } from '../../utils/usePageMeta';
+import { useJsonLd } from '../../utils/useJsonLd';
 
 const SwitchgearControlPanelProducts = ({ 
   onProductClick,
@@ -9,13 +10,18 @@ const SwitchgearControlPanelProducts = ({
   highlightWord = "Products",
   description = "High-performance electrical switchgear, circuit breakers, smart automation modules, and industrial control panel equipment designed for maximum power safety and distribution efficiency.",
   metaTitle,
-  metaDescription
+  metaDescription,
+   schema 
 }) => {
 
   // meta title and description
   usePageMeta(
     metaTitle,metaDescription
   )
+
+  // breadcrumb schema
+  useJsonLd('breadcrumb-schema', schema);  
+
   return (
     <CategoryProductPage
       categoryName="Switchgear & Control Panel"

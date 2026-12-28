@@ -2,6 +2,26 @@ import React from 'react';
 import CategoryProductPage from '../common/CategoryProductPage';
 import './PlumbingFittings.css';
 import { usePageMeta } from '../../utils/usePageMeta';
+import { useJsonLd } from '../../utils/useJsonLd';
+
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://www.superlight.ae/'
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Plumbing Fittings',
+      item: 'https://www.superlight.ae/plumbing-fittings'
+    }
+  ]
+};
 
 const PlumbingFittings = ({ 
   onProductClick,
@@ -15,6 +35,10 @@ const PlumbingFittings = ({
     'Plumbing Fittings & Pipe Accessories in UAE | Super Light',
     'Shop durable plumbing fittings, pipes, valves and accessories in the UAE. Super Light offers reliable supplies for homes and projects. Request a quote today.'
   )
+
+  // breadcrumb structured data
+    useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
+
   return (
     <CategoryProductPage
       categoryName="Plumbing Fittings"
