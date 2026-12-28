@@ -18,33 +18,19 @@ import {
   Sparkles
 } from 'lucide-react';
 import './CompanyOverview.css';
+import { usePageMeta } from '../../utils/usePageMeta';
 
 const CompanyOverview = () => {
   const navigate = useNavigate();
+  
+  // meta title and descrtiption
+  usePageMeta(
+    'Super Light - Electrical Supplier Company Overview',
+    'Explore Super Light, a trusted UAE electrical supplier company, connecting businesses with quality electrical products, lighting solutions and reliable supply.'
+  )
 
     useEffect(() => {
     window.scrollTo(0, 0);
-
-    const previousTitle = document.title;
-    document.title = 'Super Light - Electrical Supplier Company Overview';
-
-    let meta = document.querySelector('meta[name="description"]');
-    const created = !meta;
-    if (created) {
-      meta = document.createElement('meta');
-      meta.name = 'description';
-      document.head.appendChild(meta);
-    }
-    const previousDescription = meta.content;
-    meta.content =
-      'Explore Super Light, a trusted UAE electrical supplier company, connecting businesses with quality electrical products, lighting solutions and reliable supply.';
-
-    // Restore the old values when the user leaves this page
-    return () => {
-      document.title = previousTitle;
-      if (created) meta.remove();
-      else meta.content = previousDescription;
-    };
   }, []);
 
   const productCategories = [

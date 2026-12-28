@@ -1,10 +1,17 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import './AboutUs.css';
 import { ArrowRight, Target, Eye, Calendar, Users, Handshake, Store, Award, ClipboardCheck } from 'lucide-react';
+import { usePageMeta } from '../../utils/usePageMeta';
 
 const AboutUs = () => {
   const navigate = useNavigate();
+
+  // meta title and descritption
+  usePageMeta(
+    'About Super Light – Leading Electrical Trading Dubai',
+    'Learn about Super Light Electrical Trading LLC, a Dubai-based supplier of trusted electrical, lighting and sanitary products from leading global brands.'
+  )
   const trustedBrands = [
     { id: 1, name: 'Schneider Electric', logo: '/logo/Schneider Electric.png' },
     { id: 2, name: 'Legrand', logo: '/logo/Legrand.png' },
@@ -16,29 +23,6 @@ const AboutUs = () => {
     { id: 8, name: 'Belden', logo: '/logo/belden.png' },
     { id: 9, name: 'Fluke', logo: '/logo/Fluke_Logo2.webp' }
   ];
-
-    useEffect(() => {
-    const previousTitle = document.title;
-    document.title = 'About Super Light – Leading Electrical Trading Dubai';
-
-    let meta = document.querySelector('meta[name="description"]');
-    const created = !meta;
-    if (created) {
-      meta = document.createElement('meta');
-      meta.name = 'description';
-      document.head.appendChild(meta);
-    }
-    const previousDescription = meta.content;
-    meta.content =
-      'Learn about Super Light Electrical Trading LLC, a Dubai-based supplier of trusted electrical, lighting and sanitary products from leading global brands.';
-
-    // Restore the old values when the user leaves this page
-    return () => {
-      document.title = previousTitle;
-      if (created) meta.remove();
-      else meta.content = previousDescription;
-    };
-  }, []);
 
   return (
     <div className="about-us-page">
