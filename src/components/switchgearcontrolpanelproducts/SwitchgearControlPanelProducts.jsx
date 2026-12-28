@@ -7,13 +7,14 @@ const SwitchgearControlPanelProducts = ({
   onProductClick,
   title = "Switchgear & Control Panel Products",
   highlightWord = "Products",
-  description = "High-performance electrical switchgear, circuit breakers, smart automation modules, and industrial control panel equipment designed for maximum power safety and distribution efficiency."
+  description = "High-performance electrical switchgear, circuit breakers, smart automation modules, and industrial control panel equipment designed for maximum power safety and distribution efficiency.",
+  metaTitle,
+  metaDescription
 }) => {
 
   // meta title and description
   usePageMeta(
-    'Switchgear & Control Panel Products UAE - Super Light',
-    'Shop switchgear and control panels at Super Light UAE. Find reliable electrical distribution and control products for commercial and industrial projects.'
+    metaTitle,metaDescription
   )
   return (
     <CategoryProductPage

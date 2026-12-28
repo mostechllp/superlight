@@ -284,7 +284,9 @@ function AppContent() {
           />
         } />
         <Route path="/home-automation" element={
-          <SwitchgearControlPanelProducts 
+          <SwitchgearControlPanelProducts
+            metaTitle="Home Automation Systems & Smart Solutions UAE | Super Light" 
+            metaDescription="Upgrade your home with smart automation products in the UAE. Control lighting, security and comfort with reliable solutions from Super Light. Enquire today."
             onProductClick={goToDetails} 
             title="Switchgear & Control Panel Products"
             highlightWord="Products"
@@ -301,6 +303,8 @@ function AppContent() {
         } />
         <Route path="/switchgear-control-panel-products" element={
           <SwitchgearControlPanelProducts 
+            metaTitle="Switchgear & Control Panel Products UAE - Super Light"
+            metaDescription="Shop switchgear and control panels at Super Light UAE. Find reliable electrical distribution and control products for commercial and industrial projects."
             onProductClick={goToDetails} 
             title="Switchgear & Control Panel Products"
             highlightWord="Products"
