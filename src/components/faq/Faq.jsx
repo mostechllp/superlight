@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
 import { useJsonLd } from '../../utils/useJsonLd';
 import './Faq.css';
+import { usePageMeta } from '../../utils/usePageMeta';
 
 const FAQ_SCHEMA = {
   '@context': 'https://schema.org',
@@ -54,6 +55,12 @@ const Faq = () => {
   const [activeFaq, setActiveFaq] = useState(0);
 
   useJsonLd('faq-page-schema', FAQ_SCHEMA);
+
+  // meta title and description
+  usePageMeta(
+    'FAQs – Super Light Electrical & Lighting Solutions UAE',
+    'Find answers about Super Light orders, products, payments, shipping, returns and support. Browse our FAQs or contact our team for further assistance today.'
+  )
 
   const toggleFaq = (index) => {
     setActiveFaq(activeFaq === index ? null : index);
