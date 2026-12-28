@@ -1,7 +1,14 @@
 import React from 'react';
 import BrandProductPage from './BrandProductPage';
+import { usePageMeta } from '../../utils/usePageMeta';
 
 const DucabBrand = ({ onProductClick }) => {
+
+  // meta title and description
+  usePageMeta(
+    'Ducab Products | Building Wires & Power Cables in UAE',
+    'Source Ducab building wires, low and medium voltage power cables, flexible control cables and fire performance cables from a trusted UAE manufacturer.'
+  )
   return (
     <BrandProductPage
       brandName="Ducab"

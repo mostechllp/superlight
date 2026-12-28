@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useContactDetails } from '../../utils/contactDetails';
 import { useJsonLd } from '../../utils/useJsonLd';
+import { usePageMeta } from '../../utils/usePageMeta';
 import './ContactUs.css';
 
 const STORE_SCHEMA = {
@@ -36,6 +37,12 @@ const renderMultiline = (text = '') =>
 const ContactUs = () => {
   const contactDetails = useContactDetails();
   useJsonLd('store-schema', STORE_SCHEMA);
+
+  // meta title and description
+  usePageMeta(
+    'Contact Super Light – Electrical Supplier in Dubai',
+    'Contact Super Light in Dubai for electrical supplies, LED lighting, cables, switches and quote enquiries. Call or email our team for product support.'
+  )
   const [formData, setFormData] = useState({
     name: '',
     email: '',

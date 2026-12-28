@@ -1,7 +1,14 @@
 import React from 'react';
 import BrandProductPage from './BrandProductPage';
+import { usePageMeta } from '../../utils/usePageMeta';
 
 const OsramBrand = ({ onProductClick }) => {
+
+  // meta title and description
+  usePageMeta(
+    'OSRAM Lighting | Industrial LED & Commercial Lamps',
+    'Light up your space with OSRAM high-lumen LED high bays, precision spotlights, tubes and specialty commercial lamps for industrial and business sites.'
+  )
   return (
     <BrandProductPage
       brandName="Osram"

@@ -2,9 +2,16 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import './AboutUs.css';
 import { ArrowRight, Target, Eye, Calendar, Users, Handshake, Store, Award, ClipboardCheck } from 'lucide-react';
+import { usePageMeta } from '../../utils/usePageMeta';
 
 const AboutUs = () => {
   const navigate = useNavigate();
+
+  // meta title and descritption
+  usePageMeta(
+    'About Super Light – Leading Electrical Trading Dubai',
+    'Learn about Super Light Electrical Trading LLC, a Dubai-based supplier of trusted electrical, lighting and sanitary products from leading global brands.'
+  )
   const trustedBrands = [
     { id: 1, name: 'Schneider Electric', logo: '/logo/Schneider Electric.png' },
     { id: 2, name: 'Legrand', logo: '/logo/Legrand.png' },

@@ -43,6 +43,25 @@ import { getProductUrl } from './utils/productUrl'
 import { getCanonicalUrl } from './utils/canonicalUrl'
 import './App.css'
 
+const breadcrumb = (name, url) => ({
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.superlight.ae/' },
+    { '@type': 'ListItem', position: 2, name, item: url }
+  ]
+});
+
+const SWITCHGEAR_SCHEMA = breadcrumb(
+  'Switchgear & Control Panel Products',
+  'https://www.superlight.ae/switchgear-control-panel-products'
+);
+
+const HOME_AUTOMATION_SCHEMA = breadcrumb(
+  'Switchgear & Control Panel Products',
+  'https://www.superlight.ae/home-automation'
+);
+
 function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -284,7 +303,10 @@ function AppContent() {
           />
         } />
         <Route path="/home-automation" element={
-          <SwitchgearControlPanelProducts 
+          <SwitchgearControlPanelProducts
+            metaTitle="Home Automation Systems & Smart Solutions UAE | Super Light" 
+            schema={HOME_AUTOMATION_SCHEMA}
+            metaDescription="Upgrade your home with smart automation products in the UAE. Control lighting, security and comfort with reliable solutions from Super Light. Enquire today."
             onProductClick={goToDetails} 
             title="Switchgear & Control Panel Products"
             highlightWord="Products"
@@ -301,6 +323,9 @@ function AppContent() {
         } />
         <Route path="/switchgear-control-panel-products" element={
           <SwitchgearControlPanelProducts 
+            metaTitle="Switchgear & Control Panel Products UAE - Super Light"
+            schema={SWITCHGEAR_SCHEMA}
+            metaDescription="Shop switchgear and control panels at Super Light UAE. Find reliable electrical distribution and control products for commercial and industrial projects."
             onProductClick={goToDetails} 
             title="Switchgear & Control Panel Products"
             highlightWord="Products"
