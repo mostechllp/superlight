@@ -1,8 +1,15 @@
 import React from 'react';
 import CategoryProductPage from '../common/CategoryProductPage';
 import './AdhesivesToolsHardware.css';
+import { usePageMeta } from '../../utils/usePageMeta';
 
 const AdhesivesToolsHardware = ({ onProductClick }) => {
+
+  // meta title and description
+  usePageMeta(
+    'Adhesives, Tools & Hardware Supplier UAE | Super Light',
+    'Get quality adhesives, hand tools, power tools and hardware in the UAE. Super Light supplies dependable products for every job. Request your quote today.'
+  )
   return (
     <CategoryProductPage
       categoryName="Adhesives, Tools & Hardware"
