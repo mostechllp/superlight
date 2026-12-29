@@ -46,6 +46,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 // Serve static assets:
+const longCacheExts = /\.(webp|png|jpg|jpeg|svg|gif|ico|woff2)$/i;
 const staticCacheOptions = {
   dotfiles: 'allow',
   maxAge: '30d',
@@ -54,6 +55,8 @@ const staticCacheOptions = {
       res.setHeader('Cache-Control', 'no-cache');
     } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (longCacheExts.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, stale-while-revalidate=86400');
     }
   }
 };

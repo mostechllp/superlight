@@ -104,8 +104,38 @@ const Footer = ({ goToCompanyOverview }) => {
                   <span>{contactDetails.address.replace(/\n+/g, ', ')}</span>
                 )}
               </li>
-              <li><Phone size={16} className="contact-icon" /> <span>{(contactDetails.phones && contactDetails.phones.length > 0) ? contactDetails.phones.join(' / ') : contactDetails.phone}</span></li>
-              <li><Mail size={16} className="contact-icon" /> <span>{contactDetails.email}</span></li>
+              <li>
+                <Phone size={16} className="contact-icon" />
+                <span>
+                  {((contactDetails.phones && contactDetails.phones.length > 0)
+                    ? contactDetails.phones
+                    : [contactDetails.phone]
+                  )
+                    .filter((phone) => phone && phone.trim())
+                    .map((phone, idx) => (
+                      <React.Fragment key={idx}>
+                        {idx > 0 && ' / '}
+                        <a
+                          href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+                          className="contact-link"
+                        >
+                          {phone}
+                        </a>
+                      </React.Fragment>
+                    ))}
+                </span>
+              </li>
+              <li>
+                <Mail size={16} className="contact-icon" />
+                {contactDetails.email ? (
+                  <a
+                    href={`mailto:${contactDetails.email.trim()}`}
+                    className="contact-link"
+                  >
+                    {contactDetails.email}
+                  </a>
+                ) : null}
+              </li>
               <li><Clock size={16} className="contact-icon" /> <span>{contactDetails.working_hours.replace(/\n+/g, ': ')}</span></li>
             </ul>
           </div>

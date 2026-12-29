@@ -1,6 +1,26 @@
 import React from 'react';
 import BrandProductPage from './BrandProductPage';
 import { usePageMeta } from '../../utils/usePageMeta';
+import { useJsonLd } from '../../utils/useJsonLd';
+
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://www.superlight.ae/'
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'DeWalt Brand Products',
+      item: 'https://www.superlight.ae/dewalt'
+    }
+  ]
+};
 
 const DewaltBrand = ({ onProductClick }) => {
 
@@ -9,6 +29,10 @@ const DewaltBrand = ({ onProductClick }) => {
     'DeWalt Power Tools & Accessories in UAE | Super Light',
     'Shop DeWalt power tools in the UAE at Super Light. Choose drills, grinders, saws and accessories for professional site work. Request your quote today.'
   )
+
+  // breadcrumb structured data
+  useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
+
   return (
     <BrandProductPage
       brandName="DeWalt"

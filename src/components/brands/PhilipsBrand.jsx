@@ -1,6 +1,26 @@
 import React from 'react';
 import BrandProductPage from './BrandProductPage';
 import { usePageMeta } from '../../utils/usePageMeta';
+import { useJsonLd } from '../../utils/useJsonLd';
+
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://www.superlight.ae/'
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Philips Brand Products',
+      item: 'https://www.superlight.ae/philips'
+    }
+  ]
+};
 
 const PhilipsBrand = ({ onProductClick }) => {
 
@@ -9,6 +29,10 @@ const PhilipsBrand = ({ onProductClick }) => {
     'Philips LED Lighting | Downlights & Smart Solutions',
     'Upgrade to Philips LED lighting with energy-efficient luminaires, recessed downlights, outdoor floodlights, panel lights and smart lighting solutions.'
   )
+
+  // breadcrumb structured data
+  useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
+
   return (
     <BrandProductPage
       brandName="Philips"

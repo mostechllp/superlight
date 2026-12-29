@@ -1,6 +1,26 @@
 import React from 'react';
 import BrandProductPage from './BrandProductPage';
 import { usePageMeta } from '../../utils/usePageMeta';
+import { useJsonLd } from '../../utils/useJsonLd';
+
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://www.superlight.ae/'
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Fluke Brand Products',
+      item: 'https://www.superlight.ae/fluke'
+    }
+  ]
+};
 
 const FlukeBrand = ({ onProductClick }) => {
 
@@ -9,6 +29,10 @@ const FlukeBrand = ({ onProductClick }) => {
     'Fluke Products | Digital Multimeters & Clamp Meters',
     'Get accurate readings with Fluke digital multimeters, clamp meters, electrical testers, infrared thermometers and calibration equipment for site work'
   )
+
+  // breadcrumb structured data
+  useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
+
   return (
     <BrandProductPage
       brandName="Fluke"
