@@ -124,6 +124,7 @@ function setupEventListeners() {
 
   // Product Modals
   document.getElementById('openAddProductModalBtn')?.addEventListener('click', () => openProductModal());
+  document.getElementById('openBulkImageModalBtn')?.addEventListener('click', () => openBulkImageModal());
   document.getElementById('openImportCsvModalBtn')?.addEventListener('click', () => openImportCsvModal());
   document.getElementById('importCsvForm')?.addEventListener('submit', handleImportCsvSubmit);
   document.getElementById('importCsvMainCategory')?.addEventListener('change', handleImportCsvMainCategoryChange);
@@ -3954,4 +3955,476 @@ async function handleImportCsvSubmit(e) {
       btn.textContent = 'Import Products';
     }
   }
+}
+
+/* ==========================================================================
+   BULK PRODUCT IMAGE IMPORTER (ZIP)
+   ========================================================================== */
+
+let bulkImgState = {
+  sessionId: null,
+  items: [],
+  productsList: [],
+  rejectedFiles: [],
+  activeFilter: 'all'
+};
+
+function openBulkImageModal() {
+  const modal = document.getElementById('bulkImageModal');
+  resetBulkImageModalToUpload();
+  if (modal) modal.style.display = 'flex';
+}
+
+async function closeBulkImageModal() {
+  const modal = document.getElementById('bulkImageModal');
+  if (modal) modal.style.display = 'none';
+  if (bulkImgState.sessionId) {
+    const sid = bulkImgState.sessionId;
+    bulkImgState.sessionId = null;
+    try {
+      await fetch(`${API_BASE}/products/bulk-images/session/${encodeURIComponent(sid)}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${authToken}` }
+      });
+    } catch {}
+  }
+}
+
+function resetBulkImageModalToUpload() {
+  bulkImgState = {
+    sessionId: null,
+    items: [],
+    productsList: [],
+    rejectedFiles: [],
+    activeFilter: 'all'
+  };
+
+  const zipInput = document.getElementById('bulkImgZipInput');
+  if (zipInput) zipInput.value = '';
+  const info = document.getElementById('bulkImgFileInfo');
+  if (info) info.textContent = 'Supported image formats inside ZIP: .jpg, .jpeg, .png, .webp (max 150 MB ZIP).';
+
+  document.getElementById('bulkImgStepUpload').style.display = 'block';
+  document.getElementById('bulkImgStepPreview').style.display = 'none';
+  document.getElementById('bulkImgStepReport').style.display = 'none';
+  document.getElementById('bulkImgProgressWrap').style.display = 'none';
+
+  document.getElementById('bulkImgAnalyzeBtn').style.display = 'inline-flex';
+  document.getElementById('bulkImgBackBtn').style.display = 'none';
+  document.getElementById('bulkImgDryRunBtn').style.display = 'none';
+  document.getElementById('bulkImgImportBtn').style.display = 'none';
+  document.getElementById('bulkImgDoneBtn').style.display = 'none';
+}
+
+document.getElementById('bulkImgZipInput')?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  const info = document.getElementById('bulkImgFileInfo');
+  if (!info) return;
+  if (!file) {
+    info.textContent = 'Supported image formats inside ZIP: .jpg, .jpeg, .png, .webp (max 150 MB ZIP).';
+    return;
+  }
+  const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+  info.textContent = `Selected: ${file.name} (${sizeMb} MB)`;
+});
+
+document.querySelectorAll('.bulk-filter-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.bulk-filter-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    bulkImgState.activeFilter = btn.dataset.bulkFilter || 'all';
+    renderBulkImagePreviewTable();
+  });
+});
+
+document.getElementById('bulkImgSelectAutoBtn')?.addEventListener('click', () => {
+  bulkImgState.items.forEach((item) => {
+    if (item.status === 'matched' && item.selectedProductId && !item.targetHasExisting) {
+      item.selected = true;
+    }
+  });
+  renderBulkImagePreviewTable();
+});
+
+document.getElementById('bulkImgConfirmOverwriteAllBtn')?.addEventListener('click', () => {
+  bulkImgState.items.forEach((item) => {
+    if (item.selectedProductId) {
+      item.selected = true;
+      if (item.targetHasExisting) {
+        item.confirmOverwrite = true;
+      }
+    }
+  });
+  renderBulkImagePreviewTable();
+});
+
+document.getElementById('bulkImgDeselectAllBtn')?.addEventListener('click', () => {
+  bulkImgState.items.forEach((item) => {
+    item.selected = false;
+  });
+  renderBulkImagePreviewTable();
+});
+
+async function handleAnalyzeBulkZip() {
+  const zipInput = document.getElementById('bulkImgZipInput');
+  const file = zipInput?.files?.[0];
+  if (!file) {
+    showToast('Please select a ZIP file first.', 'error');
+    return;
+  }
+
+  const analyzeBtn = document.getElementById('bulkImgAnalyzeBtn');
+  if (analyzeBtn) {
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = 'Analyzing ZIP...';
+  }
+
+  try {
+    const formData = new FormData();
+    formData.append('zipFile', file);
+
+    const res = await fetch(`${API_BASE}/products/bulk-images/preview`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${authToken}` },
+      body: formData
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      showToast(data.message || 'Failed to analyze ZIP file.', 'error');
+      return;
+    }
+
+    bulkImgState.sessionId = data.sessionId;
+    bulkImgState.productsList = data.productsList || [];
+    bulkImgState.rejectedFiles = data.rejectedFiles || [];
+    bulkImgState.activeFilter = 'all';
+
+    bulkImgState.items = (data.items || []).map((item) => ({
+      ...item,
+      selectedProductId: item.matchedProductId || '',
+      targetHasExisting: Boolean(item.hasExistingImage),
+      selected: Boolean(item.autoSelected),
+      confirmOverwrite: false
+    }));
+
+    document.querySelectorAll('.bulk-filter-pill').forEach((b) => {
+      b.classList.toggle('active', b.dataset.bulkFilter === 'all');
+    });
+
+    renderBulkImagePreviewSummary();
+    renderBulkImagePreviewTable();
+
+    document.getElementById('bulkImgStepUpload').style.display = 'none';
+    document.getElementById('bulkImgStepPreview').style.display = 'block';
+    document.getElementById('bulkImgAnalyzeBtn').style.display = 'none';
+    document.getElementById('bulkImgBackBtn').style.display = 'inline-flex';
+    document.getElementById('bulkImgDryRunBtn').style.display = 'inline-flex';
+    document.getElementById('bulkImgImportBtn').style.display = 'inline-flex';
+
+    showToast(`Extracted ${data.validImagesCount} valid image(s) for review.`, 'success');
+  } catch (err) {
+    console.error('Bulk ZIP preview error:', err);
+    showToast('Error analyzing ZIP file.', 'error');
+  } finally {
+    if (analyzeBtn) {
+      analyzeBtn.disabled = false;
+      analyzeBtn.textContent = 'Analyze ZIP & Preview';
+    }
+  }
+}
+
+function renderBulkImagePreviewSummary() {
+  const bar = document.getElementById('bulkImgSummaryBar');
+  const rejBox = document.getElementById('bulkImgRejectedBox');
+  const items = bulkImgState.items;
+
+  const matchedCount = items.filter((i) => i.status === 'matched').length;
+  const uncertainCount = items.filter((i) => i.status === 'uncertain').length;
+  const unmatchedCount = items.filter((i) => i.status === 'unmatched').length;
+  const existingCount = items.filter((i) => i.targetHasExisting).length;
+  const selectedCount = items.filter((i) => i.selected && i.selectedProductId).length;
+
+  if (bar) {
+    bar.innerHTML = `
+      <div class="bulk-stat-pill"><span>Valid Images:</span> <strong>${items.length}</strong></div>
+      <div class="bulk-stat-pill success"><span>Exact Matches:</span> <strong>${matchedCount}</strong></div>
+      <div class="bulk-stat-pill warn"><span>Uncertain:</span> <strong>${uncertainCount}</strong></div>
+      <div class="bulk-stat-pill danger"><span>Unmatched:</span> <strong>${unmatchedCount}</strong></div>
+      <div class="bulk-stat-pill warn"><span>Already Has Image:</span> <strong>${existingCount}</strong></div>
+      <div class="bulk-stat-pill"><span>Ready to Import:</span> <strong>${selectedCount}</strong></div>
+    `;
+  }
+
+  if (rejBox) {
+    if (bulkImgState.rejectedFiles.length > 0) {
+      rejBox.style.display = 'block';
+      const list = bulkImgState.rejectedFiles
+        .slice(0, 8)
+        .map((r) => `<li><strong>${escapeHtml(r.filename)}</strong>: ${escapeHtml(r.reason)}</li>`)
+        .join('');
+      const extra = bulkImgState.rejectedFiles.length > 8
+        ? `<li>...and ${bulkImgState.rejectedFiles.length - 8} more rejected file(s).</li>`
+        : '';
+      rejBox.innerHTML = `<strong>${bulkImgState.rejectedFiles.length} file(s) skipped during ZIP validation:</strong><ul style="margin:6px 0 0 18px;">${list}${extra}</ul>`;
+    } else {
+      rejBox.style.display = 'none';
+    }
+  }
+}
+
+function buildBulkProductOptionsHtml(item) {
+  const candidateIds = new Set((item.candidates || []).map((c) => Number(c.id)));
+  const selectedId = item.selectedProductId ? Number(item.selectedProductId) : null;
+
+  let html = '<option value="">-- Select Product (or Skip) --</option>';
+
+  if (item.candidates && item.candidates.length > 0) {
+    html += '<optgroup label="Suggested Candidates">';
+    for (const c of item.candidates) {
+      const sel = selectedId === Number(c.id) ? 'selected' : '';
+      const sku = c.model ? ` [${escapeHtml(c.model)}]` : '';
+      const imgTag = c.hasExistingImage ? ' (Has Image)' : '';
+      html += `<option value="${c.id}" ${sel}>${escapeHtml(c.name)}${sku}${imgTag}</option>`;
+    }
+    html += '</optgroup>';
+  }
+
+  html += '<optgroup label="All Products">';
+  for (const p of bulkImgState.productsList) {
+    if (candidateIds.has(Number(p.id))) continue;
+    const sel = selectedId === Number(p.id) ? 'selected' : '';
+    const sku = p.model ? ` [${escapeHtml(p.model)}]` : '';
+    const imgTag = p.hasExistingImage ? ' (Has Image)' : '';
+    html += `<option value="${p.id}" ${sel}>${escapeHtml(p.name)}${sku}${imgTag}</option>`;
+  }
+  html += '</optgroup>';
+  return html;
+}
+
+function renderBulkImagePreviewTable() {
+  const tbody = document.getElementById('bulkImgPreviewBody');
+  if (!tbody) return;
+
+  const filter = bulkImgState.activeFilter;
+  const filtered = bulkImgState.items.filter((item) => {
+    if (filter === 'matched') return item.status === 'matched';
+    if (filter === 'needs_review') return item.status === 'uncertain' || item.status === 'unmatched';
+    if (filter === 'existing') return item.targetHasExisting;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding: 24px;">No images match the selected filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((item) => {
+    const idx = bulkImgState.items.indexOf(item);
+    const sizeKb = Math.max(1, Math.round((item.size || 0) / 1024));
+    const statusLabel = item.status === 'matched' ? 'Matched' : item.status === 'uncertain' ? 'Uncertain' : 'Unmatched';
+    const overwriteHtml = item.targetHasExisting
+      ? `<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#b45309;cursor:pointer;">
+           <input type="checkbox" ${item.confirmOverwrite ? 'checked' : ''} onchange="toggleBulkItemOverwrite(${idx}, this.checked)" />
+           <span>Overwrite existing</span>
+         </label>`
+      : '<span style="font-size:12px;color:var(--text-muted);">No existing image</span>';
+
+    return `
+      <tr>
+        <td style="text-align:center;">
+          <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleBulkItemSelected(${idx}, this.checked)" />
+        </td>
+        <td style="text-align:center;">
+          <img src="${escapeHtml(item.previewUrl)}" alt="${escapeHtml(item.filename)}" style="width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" />
+        </td>
+        <td>
+          <div style="font-weight:600;font-size:12.5px;word-break:break-all;">${escapeHtml(item.filename)}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">${sizeKb} KB</div>
+        </td>
+        <td>
+          <span class="bulk-status-badge ${item.status}">${statusLabel}</span>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${escapeHtml(item.matchReason || '')}</div>
+        </td>
+        <td>
+          <select class="bulk-product-select" onchange="changeBulkItemProduct(${idx}, this.value)">
+            ${buildBulkProductOptionsHtml(item)}
+          </select>
+        </td>
+        <td>${overwriteHtml}</td>
+      </tr>
+    `;
+  }).join('');
+
+  renderBulkImagePreviewSummary();
+}
+
+function toggleBulkItemSelected(idx, checked) {
+  const item = bulkImgState.items[idx];
+  if (!item) return;
+  item.selected = Boolean(checked);
+  renderBulkImagePreviewSummary();
+}
+
+function toggleBulkItemOverwrite(idx, checked) {
+  const item = bulkImgState.items[idx];
+  if (!item) return;
+  item.confirmOverwrite = Boolean(checked);
+  if (checked && item.selectedProductId) {
+    item.selected = true;
+  }
+  renderBulkImagePreviewTable();
+}
+
+function changeBulkItemProduct(idx, productIdStr) {
+  const item = bulkImgState.items[idx];
+  if (!item) return;
+  const pid = productIdStr ? Number(productIdStr) : '';
+  item.selectedProductId = pid;
+  const prod = bulkImgState.productsList.find((p) => Number(p.id) === pid);
+  item.targetHasExisting = Boolean(prod?.hasExistingImage);
+  item.confirmOverwrite = false;
+  item.selected = Boolean(pid) && !item.targetHasExisting;
+  renderBulkImagePreviewTable();
+}
+
+async function handleRunBulkImageImport(dryRun) {
+  const selectedItems = bulkImgState.items.filter((i) => i.selected);
+  if (selectedItems.length === 0) {
+    showToast('Please select at least one image to process.', 'error');
+    return;
+  }
+
+  const dryBtn = document.getElementById('bulkImgDryRunBtn');
+  const impBtn = document.getElementById('bulkImgImportBtn');
+  const backBtn = document.getElementById('bulkImgBackBtn');
+  const progressWrap = document.getElementById('bulkImgProgressWrap');
+  const progressLabel = document.getElementById('bulkImgProgressLabel');
+  const progressPct = document.getElementById('bulkImgProgressPct');
+  const progressBar = document.getElementById('bulkImgProgressBar');
+
+  if (dryBtn) dryBtn.disabled = true;
+  if (impBtn) impBtn.disabled = true;
+  if (backBtn) backBtn.disabled = true;
+  if (progressWrap) progressWrap.style.display = 'block';
+
+  const payloadItems = selectedItems.map((i) => ({
+    fileId: i.fileId,
+    filename: i.filename,
+    productId: i.selectedProductId ? Number(i.selectedProductId) : null,
+    confirmOverwrite: Boolean(i.confirmOverwrite)
+  }));
+
+  const chunkSize = dryRun ? payloadItems.length : 25;
+  const aggregateReport = {
+    totalImages: payloadItems.length,
+    successfulMatches: 0,
+    updatedProducts: 0,
+    skippedExisting: 0,
+    failedUploads: 0,
+    unmatchedImages: 0
+  };
+  const allResults = [];
+
+  try {
+    for (let start = 0; start < payloadItems.length; start += chunkSize) {
+      const chunk = payloadItems.slice(start, start + chunkSize);
+      const pct = Math.round((start / payloadItems.length) * 100);
+      if (progressLabel) progressLabel.textContent = dryRun ? 'Running dry-run simulation...' : `Importing images (${start}/${payloadItems.length})...`;
+      if (progressPct) progressPct.textContent = `${pct}%`;
+      if (progressBar) progressBar.style.width = `${pct}%`;
+
+      const res = await fetch(`${API_BASE}/products/bulk-images/import`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({
+          sessionId: bulkImgState.sessionId,
+          dryRun: Boolean(dryRun),
+          items: chunk
+        })
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        showToast(data.message || 'Bulk image import failed.', 'error');
+        return;
+      }
+
+      const rep = data.report || {};
+      aggregateReport.successfulMatches += rep.successfulMatches || 0;
+      aggregateReport.updatedProducts += rep.updatedProducts || 0;
+      aggregateReport.skippedExisting += rep.skippedExisting || 0;
+      aggregateReport.failedUploads += rep.failedUploads || 0;
+      aggregateReport.unmatchedImages += rep.unmatchedImages || 0;
+      if (Array.isArray(data.results)) {
+        allResults.push(...data.results);
+      }
+    }
+
+    if (progressLabel) progressLabel.textContent = 'Completed';
+    if (progressPct) progressPct.textContent = '100%';
+    if (progressBar) progressBar.style.width = '100%';
+
+    if (dryRun) {
+      showToast(
+        `Dry Run Complete: ${aggregateReport.updatedProducts} ready to update, ${aggregateReport.skippedExisting} skipped (existing image), ${aggregateReport.unmatchedImages} unmatched.`,
+        'info'
+      );
+      return;
+    }
+
+    renderBulkImageFinalReport(aggregateReport, allResults);
+    showToast(`Imported ${aggregateReport.updatedProducts} product image(s)!`, 'success');
+  } catch (err) {
+    console.error('Bulk import error:', err);
+    showToast('Error during bulk image import.', 'error');
+  } finally {
+    if (dryBtn) dryBtn.disabled = false;
+    if (impBtn) impBtn.disabled = false;
+    if (backBtn) backBtn.disabled = false;
+  }
+}
+
+function renderBulkImageFinalReport(report, results) {
+  document.getElementById('bulkImgStepPreview').style.display = 'none';
+  document.getElementById('bulkImgStepReport').style.display = 'block';
+  document.getElementById('bulkImgDryRunBtn').style.display = 'none';
+  document.getElementById('bulkImgImportBtn').style.display = 'none';
+  document.getElementById('bulkImgDoneBtn').style.display = 'inline-flex';
+
+  const summary = document.getElementById('bulkImgReportSummary');
+  if (summary) {
+    summary.innerHTML = `
+      <div class="bulk-stat-pill"><span>Total Selected:</span> <strong>${report.totalImages}</strong></div>
+      <div class="bulk-stat-pill success"><span>Matched:</span> <strong>${report.successfulMatches}</strong></div>
+      <div class="bulk-stat-pill success"><span>Updated Products:</span> <strong>${report.updatedProducts}</strong></div>
+      <div class="bulk-stat-pill warn"><span>Skipped (Existing):</span> <strong>${report.skippedExisting}</strong></div>
+      <div class="bulk-stat-pill danger"><span>Failed:</span> <strong>${report.failedUploads}</strong></div>
+      <div class="bulk-stat-pill danger"><span>Unmatched:</span> <strong>${report.unmatchedImages}</strong></div>
+    `;
+  }
+
+  const tbody = document.getElementById('bulkImgReportBody');
+  if (tbody) {
+    tbody.innerHTML = results.map((r) => {
+      const badgeClass = r.status === 'updated' ? 'matched' : r.status === 'skipped_existing' ? 'uncertain' : 'unmatched';
+      return `
+        <tr>
+          <td>${escapeHtml(r.filename || '')}</td>
+          <td>${escapeHtml(r.productName || (r.productId ? `ID #${r.productId}` : '—'))}</td>
+          <td><span class="bulk-status-badge ${badgeClass}">${escapeHtml(r.status)}</span></td>
+          <td style="font-size:12px;color:var(--text-muted);">${escapeHtml(r.message || '')}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+}
+
+async function finishBulkImageImport() {
+  await closeBulkImageModal();
+  await loadProducts();
+  if (typeof loadDashboardStats === 'function') loadDashboardStats();
 }

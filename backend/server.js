@@ -10,6 +10,8 @@ import dotenv from 'dotenv';
 import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
 import db, { initDatabase } from './database.js';
+import { extractImagesFromZip } from './utils/zipReader.js';
+import { matchImagesToProducts, hasExistingProductImage } from './utils/imageMatcher.js';
 
 dotenv.config();
 
@@ -44,6 +46,22 @@ const storage = multer.diskStorage({
   }
 });
 const upload = multer({ storage });
+const zipUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 150 * 1024 * 1024 } // 150 MB max ZIP upload
+});
+
+// Temporary in-memory store for Bulk Product Image Importer preview sessions (30-min TTL)
+const bulkImageSessions = new Map();
+const BULK_SESSION_TTL_MS = 30 * 60 * 1000;
+setInterval(() => {
+  const now = Date.now();
+  for (const [sid, session] of bulkImageSessions.entries()) {
+    if (now - session.createdAt > BULK_SESSION_TTL_MS) {
+      bulkImageSessions.delete(sid);
+    }
+  }
+}, 5 * 60 * 1000).unref();
 
 // Serve static assets:
 const longCacheExts = /\.(webp|png|jpg|jpeg|svg|gif|ico|woff2)$/i;
@@ -1315,6 +1333,257 @@ app.post('/api/products/import-csv', authenticateToken, async (req, res) => {
     console.error('CSV import error:', err);
     res.status(500).json({ success: false, message: err.message });
   }
+});
+
+/* ==========================================================================
+   BULK PRODUCT IMAGE IMPORTER (ZIP)
+   ========================================================================== */
+
+// POST /api/products/bulk-images/preview
+app.post('/api/products/bulk-images/preview', authenticateToken, (req, res, next) => {
+  zipUpload.single('zipFile')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ success: false, message: err.message || 'Invalid ZIP upload.' });
+    }
+    next();
+  });
+}, async (req, res) => {
+  try {
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({ success: false, message: 'Please upload a ZIP file.' });
+    }
+
+    const originalName = String(req.file.originalname || '').toLowerCase();
+    if (!originalName.endsWith('.zip')) {
+      return res.status(400).json({ success: false, message: 'Only .zip files are allowed.' });
+    }
+
+    const { entries, rejected } = extractImagesFromZip(req.file.buffer);
+    if (entries.length === 0 && rejected.length === 0) {
+      return res.status(400).json({ success: false, message: 'The ZIP file contains no files.' });
+    }
+
+    const sessionId = crypto.randomBytes(24).toString('hex');
+    const previewToken = crypto.randomBytes(16).toString('hex');
+    const filesMap = new Map();
+
+    const indexedEntries = entries.map((entry, idx) => {
+      const fileId = `img_${idx}`;
+      filesMap.set(fileId, entry);
+      return { ...entry, fileId };
+    });
+
+    const products = await db.prepare(
+      'SELECT id, name, model, image, images FROM products WHERE (is_deleted = 0 OR is_deleted IS NULL) ORDER BY name ASC'
+    ).all();
+
+    const matchedItems = matchImagesToProducts(indexedEntries, products).map((item) => ({
+      ...item,
+      previewUrl: `/api/products/bulk-images/preview-file/${sessionId}/${item.fileId}?token=${previewToken}`
+    }));
+
+    bulkImageSessions.set(sessionId, {
+      createdAt: Date.now(),
+      adminId: req.user.id,
+      previewToken,
+      files: filesMap
+    });
+
+    const productsList = products.map((p) => ({
+      id: p.id,
+      name: p.name,
+      model: p.model || '',
+      hasExistingImage: hasExistingProductImage(p),
+      existingImageUrl: p.image || ''
+    }));
+
+    res.json({
+      success: true,
+      sessionId,
+      totalFilesInZip: entries.length + rejected.length,
+      validImagesCount: entries.length,
+      rejectedFiles: rejected,
+      items: matchedItems,
+      productsList
+    });
+  } catch (err) {
+    console.error('[Bulk Image Preview Error]:', err);
+    res.status(400).json({ success: false, message: err.message || 'Failed to process ZIP file.' });
+  }
+});
+
+// GET /api/products/bulk-images/preview-file/:sessionId/:fileId
+app.get('/api/products/bulk-images/preview-file/:sessionId/:fileId', (req, res) => {
+  const { sessionId, fileId } = req.params;
+  const { token } = req.query;
+
+  const session = bulkImageSessions.get(sessionId);
+  if (!session || !token || token !== session.previewToken) {
+    return res.status(403).send('Invalid or expired preview session.');
+  }
+
+  const entry = session.files.get(fileId);
+  if (!entry) {
+    return res.status(404).send('Preview image not found.');
+  }
+
+  res.setHeader('Content-Type', entry.mimeType);
+  res.setHeader('Cache-Control', 'private, max-age=1800');
+  res.send(entry.buffer);
+});
+
+// POST /api/products/bulk-images/import
+app.post('/api/products/bulk-images/import', authenticateToken, async (req, res) => {
+  try {
+    const { sessionId, dryRun = false, items = [] } = req.body || {};
+
+    const session = bulkImageSessions.get(sessionId);
+    if (!session || session.adminId !== req.user.id) {
+      return res.status(400).json({ success: false, message: 'Import session expired or invalid. Please re-upload the ZIP file.' });
+    }
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ success: false, message: 'No items selected for import.' });
+    }
+
+    const allProducts = await db.prepare(
+      'SELECT id, name, image, images FROM products WHERE (is_deleted = 0 OR is_deleted IS NULL)'
+    ).all();
+    const productById = new Map(allProducts.map((p) => [Number(p.id), p]));
+
+    const updateStmt = db.prepare('UPDATE products SET image = ?, images = ? WHERE id = ?');
+
+    let successfulMatches = 0;
+    let updatedProducts = 0;
+    let skippedExisting = 0;
+    let failedUploads = 0;
+    let unmatchedImages = 0;
+    const results = [];
+
+    for (const item of items) {
+      const fileId = item?.fileId;
+      const productId = item?.productId ? Number(item.productId) : null;
+      const confirmOverwrite = Boolean(item?.confirmOverwrite);
+      const entry = session.files.get(fileId);
+
+      if (!entry) {
+        failedUploads++;
+        results.push({ fileId, filename: item?.filename || fileId, status: 'failed', message: 'Image data missing from session.' });
+        continue;
+      }
+
+      if (!productId) {
+        unmatchedImages++;
+        results.push({ fileId, filename: entry.filename, status: 'unmatched', message: 'No product selected.' });
+        continue;
+      }
+
+      const product = productById.get(productId);
+      if (!product) {
+        failedUploads++;
+        results.push({ fileId, filename: entry.filename, productId, status: 'failed', message: 'Target product not found in database.' });
+        continue;
+      }
+
+      successfulMatches++;
+
+      if (hasExistingProductImage(product) && !confirmOverwrite) {
+        skippedExisting++;
+        results.push({
+          fileId,
+          filename: entry.filename,
+          productId: product.id,
+          productName: product.name,
+          status: 'skipped_existing',
+          message: 'Product already has an image and overwrite was not confirmed.'
+        });
+        continue;
+      }
+
+      if (dryRun) {
+        updatedProducts++;
+        results.push({
+          fileId,
+          filename: entry.filename,
+          productId: product.id,
+          productName: product.name,
+          status: 'dry_run_ok',
+          message: 'Ready to upload and update product image (dry run).'
+        });
+        continue;
+      }
+
+      try {
+        const storedFilename = `upload_${Date.now()}_${Math.round(Math.random() * 1e9)}${entry.ext}`;
+        const destPath = path.join(uploadsDir, storedFilename);
+        fs.writeFileSync(destPath, entry.buffer);
+
+        const imageUrl = `/uploads/${storedFilename}`;
+        const imagesJson = JSON.stringify([imageUrl]);
+
+        await updateStmt.run(imageUrl, imagesJson, product.id);
+        product.image = imageUrl;
+        product.images = imagesJson;
+
+        updatedProducts++;
+        results.push({
+          fileId,
+          filename: entry.filename,
+          productId: product.id,
+          productName: product.name,
+          status: 'updated',
+          imageUrl,
+          message: 'Image uploaded and product updated.'
+        });
+      } catch (writeErr) {
+        failedUploads++;
+        results.push({
+          fileId,
+          filename: entry.filename,
+          productId: product.id,
+          productName: product.name,
+          status: 'failed',
+          message: writeErr.message || 'Failed to save image.'
+        });
+      }
+    }
+
+    if (!dryRun && updatedProducts > 0) {
+      await logActivity(
+        req.user.id,
+        'Bulk Image Import',
+        `Updated ${updatedProducts} product image(s) from ZIP (${skippedExisting} skipped, ${failedUploads} failed).`
+      );
+      invalidateMenuCache();
+    }
+
+    res.json({
+      success: true,
+      dryRun: Boolean(dryRun),
+      report: {
+        totalImages: items.length,
+        successfulMatches,
+        updatedProducts,
+        skippedExisting,
+        failedUploads,
+        unmatchedImages
+      },
+      results
+    });
+  } catch (err) {
+    console.error('[Bulk Image Import Error]:', err);
+    res.status(500).json({ success: false, message: err.message || 'Bulk image import failed.' });
+  }
+});
+
+// DELETE /api/products/bulk-images/session/:sessionId
+app.delete('/api/products/bulk-images/session/:sessionId', authenticateToken, (req, res) => {
+  const { sessionId } = req.params;
+  const session = bulkImageSessions.get(sessionId);
+  if (session && session.adminId === req.user.id) {
+    bulkImageSessions.delete(sessionId);
+  }
+  res.json({ success: true });
 });
 
 // PUT /api/products/:id
