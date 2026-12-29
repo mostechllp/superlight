@@ -39,6 +39,7 @@ import MyOrdersPage from './components/orders/MyOrdersPage'
 import SearchResultsPage from './components/search/SearchResultsPage'
 import LoginPage from './components/auth/LoginPage'
 import RegisterPage from './components/auth/RegisterPage'
+import NotFound from './components/notfound/NotFound'
 import { getProductUrl } from './utils/productUrl'
 import { getCanonicalUrl } from './utils/canonicalUrl'
 import './App.css'
@@ -66,6 +67,7 @@ function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isNotFound, setIsNotFound] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -170,6 +172,7 @@ function AppContent() {
 
   return (
     <>
+      {!isNotFound && (
       <HeroSection 
         isHome={isHome} 
         goHome={goHome} 
@@ -194,6 +197,7 @@ function AppContent() {
         goToAcSpareParts={goToAcSpareParts}
         onProductClick={goToDetails}
       />
+      )}
       <main>
       <Routes>
         <Route path="/" element={
@@ -418,10 +422,14 @@ function AppContent() {
         <Route path="/search" element={<SearchResultsPage onProductClick={goToDetails} />} />
 
         {/* Semantic Hierarchical Product Details Routes */}
-        <Route path="/:categorySlug/:subcategorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} />} />
-        <Route path="/:categorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} />} />
+        <Route path="/:categorySlug/:subcategorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} onNotFoundChange={setIsNotFound} />} />
+        <Route path="/:categorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} onNotFoundChange={setIsNotFound} />} />
+
+        {/* 404 Catch-All Route */}
+        <Route path="*" element={<NotFound onActiveChange={setIsNotFound} />} />
       </Routes>
       </main>
+      {!isNotFound && (
       <Footer 
         goToCompanyOverview={goToCompanyOverview} 
         goToAdhesivesToolsHardware={goToAdhesivesToolsHardware} 
@@ -431,6 +439,7 @@ function AppContent() {
         goToSanitaryWareBathroomFittings={goToSanitaryWareBathroomFittings}
         goToPlumbingFittings={goToPlumbingFittings}
       />
+      )}
     </>
   )
 }
