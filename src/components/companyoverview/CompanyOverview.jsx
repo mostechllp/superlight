@@ -19,6 +19,26 @@ import {
 } from 'lucide-react';
 import './CompanyOverview.css';
 import { usePageMeta } from '../../utils/usePageMeta';
+import { useJsonLd } from '../../utils/useJsonLd';
+
+const BREADCRUMB_SCHEMA = {
+  '@context': 'https://schema.org/',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://www.superlight.ae/'
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Company Overview',
+      item: 'https://www.superlight.ae/company-overview'
+    }
+  ]
+};
 
 const CompanyOverview = () => {
   const navigate = useNavigate();
@@ -28,6 +48,9 @@ const CompanyOverview = () => {
     'Super Light - Electrical Supplier Company Overview',
     'Explore Super Light, a trusted UAE electrical supplier company, connecting businesses with quality electrical products, lighting solutions and reliable supply.'
   )
+
+  // breadcrumb structured data
+  useJsonLd('breadcrumb-schema', BREADCRUMB_SCHEMA);
 
     useEffect(() => {
     window.scrollTo(0, 0);
