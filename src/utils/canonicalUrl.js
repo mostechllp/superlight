@@ -7,6 +7,11 @@ const CANONICAL_ROUTES = {
 
   // Categories & aliases
   '/led-lighting-special-lamp': 'https://www.superlight.ae/led-lighting-special-lamp',
+  '/test-page1': 'https://www.superlight.ae/test-page1',
+  '/test-page2': 'https://www.superlight.ae/test-page2',
+  '/test-page3': 'https://www.superlight.ae/test-page3',
+  '/test-page4': 'https://www.superlight.ae/test-page4',
+  '/test-page5': 'https://www.superlight.ae/test-page5',
   '/lighting-solutions': 'https://www.superlight.ae/led-lighting-special-lamp',
   '/lighting': 'https://www.superlight.ae/led-lighting-special-lamp',
   '/wires-cables': 'https://www.superlight.ae/wires-cables',

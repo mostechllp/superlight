@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 
 import WhatsAppOrderModal, { WhatsAppIcon } from './common/WhatsAppOrderModal';
+import NotFound from './notfound/NotFound';
 import { useShop } from '../context/ShopContext';
 import { useAuth } from '../context/AuthContext';
 import { 
@@ -31,7 +32,7 @@ import {
   slugify
 } from '../utils/productUrl';
 
-const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
+const ProductDetails = ({ goHome, product: propProduct, onProductClick, onNotFoundChange }) => {
   const params = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -41,6 +42,8 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
   const urlProductSlug = params.productSlug;
 
   const [dbProducts, setDbProducts] = useState([]);
+  const [isResolving, setIsResolving] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
   // Resolve initial active product prioritizing navigation state (explicitly clicked item)
   const [activeProduct, setActiveProduct] = useState(() => {
@@ -48,6 +51,7 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
     if (urlProductSlug) {
       const match = findProductInCatalog(STATIC_CATALOG, urlProductSlug, urlCategorySlug);
       if (match) return match;
+      return null;
     }
     return propProduct || null;
   });
@@ -58,8 +62,8 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
 
     // 1. Initial quick seed: prioritize location.state?.product (the item user just clicked)
     const seed = location.state?.product || (
-      urlProductSlug ? findProductInCatalog(STATIC_CATALOG, urlProductSlug, urlCategorySlug) : null
-    ) || propProduct;
+      urlProductSlug ? findProductInCatalog(STATIC_CATALOG, urlProductSlug, urlCategorySlug) : propProduct
+    );
 
     if (seed) {
       const initialImages = Array.isArray(seed.images) && seed.images.length > 0
@@ -68,6 +72,12 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
 
       setActiveProduct(seed);
       setActiveImage(initialImages[0]);
+      setNotFound(false);
+      setIsResolving(false);
+    } else if (urlProductSlug) {
+      setActiveProduct(null);
+      setNotFound(false);
+      setIsResolving(true);
     }
 
     // 2. Query live database products to ensure complete product details & actual images
@@ -106,11 +116,22 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
             });
 
             setActiveImage(curr => (fullImages.includes(curr) ? curr : mainImg));
+            setNotFound(false);
+          } else if (urlProductSlug && !seed) {
+            setNotFound(true);
           }
+        } else if (urlProductSlug && !seed) {
+          setNotFound(true);
         }
       })
       .catch(err => {
         console.warn('[ProductDetails] Error fetching /api/products:', err);
+        if (isMounted && urlProductSlug && !seed) {
+          setNotFound(true);
+        }
+      })
+      .finally(() => {
+        if (isMounted) setIsResolving(false);
       });
 
     return () => { isMounted = false; };
@@ -271,6 +292,18 @@ const ProductDetails = ({ goHome, product: propProduct, onProductClick }) => {
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (notFound) {
+    return <NotFound onActiveChange={onNotFoundChange} />;
+  }
+
+  if (isResolving && !activeProduct) {
+    return (
+      <div className="product-details-page container" style={{ minHeight: '50vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b' }}>
+        Loading product...
+      </div>
+    );
+  }
 
   return (
     <div className="product-details-page container">

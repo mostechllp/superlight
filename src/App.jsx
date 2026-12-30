@@ -39,6 +39,12 @@ import MyOrdersPage from './components/orders/MyOrdersPage'
 import SearchResultsPage from './components/search/SearchResultsPage'
 import LoginPage from './components/auth/LoginPage'
 import RegisterPage from './components/auth/RegisterPage'
+import NotFound from './components/notfound/NotFound'
+import LedLightsInDubai from './components/keywords/test-page1'
+import ElectricalSuppliersInDubai from './components/keywords/test-page2'
+import CableSuppliersInDubai from './components/keywords/test-page3'
+import LedLightingSuppliersInDubai from './components/keywords/test-page4'
+import ArmouredCableSuppliersInUae from './components/keywords/test-page5'
 import { getProductUrl } from './utils/productUrl'
 import { getCanonicalUrl } from './utils/canonicalUrl'
 import './App.css'
@@ -66,6 +72,7 @@ function AppContent() {
   const navigate = useNavigate();
   const location = useLocation();
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isNotFound, setIsNotFound] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -170,6 +177,7 @@ function AppContent() {
 
   return (
     <>
+      {!isNotFound && (
       <HeroSection 
         isHome={isHome} 
         goHome={goHome} 
@@ -194,6 +202,7 @@ function AppContent() {
         goToAcSpareParts={goToAcSpareParts}
         onProductClick={goToDetails}
       />
+      )}
       <main>
       <Routes>
         <Route path="/" element={
@@ -230,6 +239,21 @@ function AppContent() {
         } />
         <Route path="/led-lighting-special-lamp" element={
           <LightingSolutions onProductClick={goToDetails} />
+        } />
+        <Route path="/test-page1" element={
+          <LedLightsInDubai />
+        } />
+        <Route path="/test-page2" element={
+          <ElectricalSuppliersInDubai />
+        } />
+        <Route path="/test-page3" element={
+          <CableSuppliersInDubai />
+        } />
+        <Route path="/test-page4" element={
+          <LedLightingSuppliersInDubai />
+        } />
+        <Route path="/test-page5" element={
+          <ArmouredCableSuppliersInUae />
         } />
         <Route path="/lighting-solutions" element={
           <LightingSolutions onProductClick={goToDetails} />
@@ -418,10 +442,14 @@ function AppContent() {
         <Route path="/search" element={<SearchResultsPage onProductClick={goToDetails} />} />
 
         {/* Semantic Hierarchical Product Details Routes */}
-        <Route path="/:categorySlug/:subcategorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} />} />
-        <Route path="/:categorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} />} />
+        <Route path="/:categorySlug/:subcategorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} onNotFoundChange={setIsNotFound} />} />
+        <Route path="/:categorySlug/:productSlug" element={<ProductDetails goHome={goHome} product={selectedProduct} onProductClick={goToDetails} onNotFoundChange={setIsNotFound} />} />
+
+        {/* 404 Catch-All Route */}
+        <Route path="*" element={<NotFound onActiveChange={setIsNotFound} />} />
       </Routes>
       </main>
+      {!isNotFound && (
       <Footer 
         goToCompanyOverview={goToCompanyOverview} 
         goToAdhesivesToolsHardware={goToAdhesivesToolsHardware} 
@@ -431,6 +459,7 @@ function AppContent() {
         goToSanitaryWareBathroomFittings={goToSanitaryWareBathroomFittings}
         goToPlumbingFittings={goToPlumbingFittings}
       />
+      )}
     </>
   )
 }

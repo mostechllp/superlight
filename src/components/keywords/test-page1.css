@@ -1,0 +1,60 @@
+.led-dubai-page {
+  width: 100%;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: 48px 0 72px 0;
+}
+
+.led-dubai-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.led-dubai-container h1 {
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+  margin: 0 0 20px 0;
+}
+
+.led-dubai-container h2 {
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+  font-size: clamp(20px, 2.5vw, 26px);
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+  margin: 32px 0 14px 0;
+}
+
+.led-dubai-container p {
+  font-size: 16px;
+  line-height: 1.75;
+  color: #334155;
+  margin: 0 0 16px 0;
+}
+
+.led-dubai-container ul {
+  margin: 0 0 20px 0;
+  padding-left: 24px;
+}
+
+.led-dubai-container li {
+  font-size: 16px;
+  line-height: 1.75;
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 768px) {
+  .led-dubai-page {
+    padding: 32px 0 52px 0;
+  }
+
+  .led-dubai-container {
+    padding: 0 18px;
+  }
+}
