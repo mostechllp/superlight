@@ -5,6 +5,7 @@ import {
   ChevronLeft, ChevronRight, CheckCircle2, AlertCircle, Loader2 
 } from 'lucide-react';
 import { useContactDetails } from '../../utils/contactDetails';
+import { sendContactEmail } from '../../utils/emailjsService';
 import { useJsonLd } from '../../utils/useJsonLd';
 import { usePageMeta } from '../../utils/usePageMeta';
 import './ContactUs.css';
@@ -69,27 +70,58 @@ const ContactUs = () => {
     setLoading(true);
     setFeedback({ type: '', message: '' });
 
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      subject: formData.subject.trim() || 'General Inquiry',
+      message: formData.message.trim()
+    };
+
     try {
-      const res = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          phone: formData.phone.trim(),
-          subject: formData.subject.trim() || 'General Inquiry',
-          message: formData.message.trim()
+      const [apiSettled, emailSettled] = await Promise.allSettled([
+        fetch('/api/inquiries', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        }).then(async (res) => {
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to save inquiry.');
+          }
+          return data;
+        }),
+        sendContactEmail({
+          ...payload,
+          toEmail: contactDetails.email
         })
-      });
+      ]);
 
-      const data = await res.json();
+      const apiSucceeded = apiSettled.status === 'fulfilled';
+      const emailSucceeded =
+        emailSettled.status === 'fulfilled' && emailSettled.value?.sent === true;
+      const emailSkipped =
+        emailSettled.status === 'fulfilled' && emailSettled.value?.skipped === true;
 
-      if (data.success) {
+      if (!apiSucceeded) {
+        console.error('Inquiry API error:', apiSettled.reason);
+      }
+      if (emailSettled.status === 'rejected') {
+        console.error('EmailJS error:', emailSettled.reason);
+      } else if (emailSkipped) {
+        console.warn('EmailJS is not configured. Set VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, and VITE_EMAILJS_PUBLIC_KEY in .env.');
+      }
+
+      if (apiSucceeded || emailSucceeded) {
+        const successMessage = apiSucceeded
+          ? apiSettled.value.message || 'Thank you! Your message has been sent successfully. Our team will contact you shortly.'
+          : 'Thank you! Your message has been sent successfully. Our team will contact you shortly.';
+
         setFeedback({
           type: 'success',
-          message: data.message || 'Thank you! Your message has been sent successfully. Our team will contact you shortly.'
+          message: successMessage
         });
         setFormData({
           name: '',
@@ -99,9 +131,14 @@ const ContactUs = () => {
           message: ''
         });
       } else {
+        const errorMessage =
+          apiSettled.reason?.message ||
+          emailSettled.reason?.text ||
+          emailSettled.reason?.message ||
+          'Failed to send message. Please try again later.';
         setFeedback({
           type: 'error',
-          message: data.message || 'Failed to send message. Please try again later.'
+          message: errorMessage
         });
       }
     } catch (err) {
