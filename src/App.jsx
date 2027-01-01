@@ -45,6 +45,10 @@ import ElectricalSuppliersInDubai from './components/keywords/test-page2'
 import CableSuppliersInDubai from './components/keywords/test-page3'
 import LedLightingSuppliersInDubai from './components/keywords/test-page4'
 import ArmouredCableSuppliersInUae from './components/keywords/test-page5'
+import PlumbingMaterialsSuppliersInDubai from './components/keywords/test-page6'
+import SanitaryWareSuppliersInDubai from './components/keywords/test-page7'
+import SpecialLampsAndBulbsSuppliersInDubai from './components/keywords/test-page8'
+import ElectricalMaterialsSuppliersInDubai from './components/keywords/test-page9'
 import { getProductUrl } from './utils/productUrl'
 import { getCanonicalUrl } from './utils/canonicalUrl'
 import './App.css'
@@ -254,6 +258,18 @@ function AppContent() {
         } />
         <Route path="/test-page5" element={
           <ArmouredCableSuppliersInUae />
+        } />
+        <Route path="/test-page6" element={
+          <PlumbingMaterialsSuppliersInDubai />
+        } />
+        <Route path="/test-page7" element={
+          <SanitaryWareSuppliersInDubai />
+        } />
+        <Route path="/test-page8" element={
+          <SpecialLampsAndBulbsSuppliersInDubai />
+        } />
+        <Route path="/test-page9" element={
+          <ElectricalMaterialsSuppliersInDubai />
         } />
         <Route path="/lighting-solutions" element={
           <LightingSolutions onProductClick={goToDetails} />
