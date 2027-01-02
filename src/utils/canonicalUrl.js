@@ -16,6 +16,7 @@ const CANONICAL_ROUTES = {
   '/test-page7': 'https://www.superlight.ae/test-page7',
   '/test-page8': 'https://www.superlight.ae/test-page8',
   '/test-page9': 'https://www.superlight.ae/test-page9',
+  '/test-page10': 'https://www.superlight.ae/test-page10',
   '/lighting-solutions': 'https://www.superlight.ae/led-lighting-special-lamp',
   '/lighting': 'https://www.superlight.ae/led-lighting-special-lamp',
   '/wires-cables': 'https://www.superlight.ae/wires-cables',

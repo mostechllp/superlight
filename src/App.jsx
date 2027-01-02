@@ -49,6 +49,7 @@ import PlumbingMaterialsSuppliersInDubai from './components/keywords/test-page6'
 import SanitaryWareSuppliersInDubai from './components/keywords/test-page7'
 import SpecialLampsAndBulbsSuppliersInDubai from './components/keywords/test-page8'
 import ElectricalMaterialsSuppliersInDubai from './components/keywords/test-page9'
+import PvcPipesAndFittingsSuppliersInDubai from './components/keywords/test-page10'
 import { getProductUrl } from './utils/productUrl'
 import { getCanonicalUrl } from './utils/canonicalUrl'
 import './App.css'
@@ -270,6 +271,9 @@ function AppContent() {
         } />
         <Route path="/test-page9" element={
           <ElectricalMaterialsSuppliersInDubai />
+        } />
+        <Route path="/test-page10" element={
+          <PvcPipesAndFittingsSuppliersInDubai />
         } />
         <Route path="/lighting-solutions" element={
           <LightingSolutions onProductClick={goToDetails} />
